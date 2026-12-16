@@ -1,0 +1,924 @@
+
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={The birational section conjecture holds over the rationals},
+  pdfauthor={Dave Goel}
+}
+
+\definecolor{GreenProved}{HTML}{15803D}
+\definecolor{GreenProvedFill}{HTML}{86EFAC}
+\definecolor{GreenPrior}{HTML}{059669}
+\definecolor{GreenPriorFill}{HTML}{D1FAE5}
+\definecolor{RedExcluded}{HTML}{DC2626}
+\definecolor{RedExcludedFill}{HTML}{FCA5A5}
+\definecolor{GrayOpen}{HTML}{E2E8F0}
+\definecolor{GrayOpenEdge}{HTML}{64748B}
+\definecolor{BlueAccent}{HTML}{1D4ED8}
+\definecolor{BlueAccentFill}{HTML}{BFDBFE}
+\definecolor{Ink}{HTML}{111827}
+\definecolor{InkMuted}{HTML}{4B5563}
+
+\newtheorem{theorem}[subsection]{Theorem}
+\newtheorem{proposition}[subsection]{Proposition}
+\newtheorem{lemma}[subsection]{Lemma}
+\newtheorem{corollary}[subsection]{Corollary}
+\newtheoremstyle{questionbreak}{\medskipamount}{\medskipamount}{\upshape}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{questionbreak}
+\newtheorem{question}[subsection]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[subsection]{Remark}
+\makeatletter
+\let\c@equation\c@subsection
+\makeatother
+\renewcommand{\theequation}{\thesubsection}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\OK}{\mathcal{O}_K}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\nrd}{nrd}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\diag}{diag}
+
+\title[Birational sections over $\mathbb{Q}$]{The birational section conjecture\\ holds over the rationals}
+\author{Dave Goel}
+\subjclass[2020]{Primary 14H30; Secondary 11G10, 11F80, 14G05, 11G18}
+\keywords{section conjecture, anabelian geometry, birational sections, quaternionic multiplication, modularity, Galois representations}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 15, 2026. This version: December 15, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the birational section conjecture over the rationals. For every smooth projective geometrically connected curve over $\mathbb{Q}$, every section of the projection from the Galois group of its function field onto that of $\mathbb{Q}$ lands in the decomposition group of a unique rational point. Hence Grothendieck's section conjecture over $\mathbb{Q}$ holds for every section that lifts to the function field. Over number fields, the birational conjecture was known only for special curves or under extra conditions on sections. Along a section, we pull back a cusp-free family of abelian surfaces with quaternionic multiplication and show that its Galois representations are modular. Using this, we keep the $p$-adic points determined by the section away from two fibres of this family with complex multiplication by $\mathbb{Q}(\sqrt{-19})$, and the norm-one torus of that field assembles them into one rational point. To the extent permitted by Lean 4 (Mathlib), these results are formalized in Lean 4.\footnotemark
+\end{abstract}
+\footnotetext{In Lean~4 we check that the rational point in Theorem~\ref{thm:main} is unique, and that it exists once four inputs proved in this paper outside Lean are granted: Lemmas~\ref{lem:points} and~\ref{lem:local-sections}, \eqref{eq:kummer-local} and Theorem~\ref{thm:avoidance}. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. The formalization follows Section~\ref{sec:destination} and Appendix~\ref{app:centre}, including Proposition~\ref{prop:rational-value}, and also checks selected calculations in Sections~\ref{sec:reduction}--\ref{sec:modularity} and Appendix~\ref{app:family} (Remark~\ref{rem:lean}). Lean source: \url{https://github.com/david44hello/paper_birational-section-conjecture-q}}
+
+\section{Introduction}\label{sec:intro}
+
+Let $k$ be a field of characteristic zero and let $X$ be a smooth projective geometrically connected curve over $k$. Fix an algebraic closure $\Omega$ of the function field $k(X)$, and let $\bar k\subset\Omega$ be the algebraic closure of $k$. Writing $G_F=\Gal(\overline F/F)$, restriction of automorphisms gives the exact sequence
+\begin{equation}\label{eq:birseq}
+  1\longrightarrow G_{\bar k(X)}\longrightarrow G_{k(X)}\longrightarrow G_k\longrightarrow 1 .
+\end{equation}
+All sections and representations of profinite groups in this paper are continuous.
+
+Rational points give sections of \eqref{eq:birseq}. Let $P\in X(k)$, let $\tilde P$ be a valuation of $\Omega$ extending the discrete valuation of $k(X)$ at $P$, and let $D_{\tilde P}\subset G_{k(X)}$ be its decomposition group, the stabilizer of $\tilde P$. The group $D_{\tilde P}$ is the absolute Galois group of the henselization of $k(X)$ at $P$, which is also that of the completion, a Laurent series field $k(\!(t)\!)$. So $D_{\tilde P}\cong G_{k(\!(t)\!)}$ maps onto $G_k$ with kernel the inertia group $\widehat{\Z}(1)$. This extension splits by a choice of compatible roots of $t$, and every splitting is a section of \eqref{eq:birseq} with image in $D_{\tilde P}$. A section with image in some $D_{\tilde P}$ is called \emph{geometric}, and $P$ is its \emph{centre}.
+
+Grothendieck formulated the section conjecture in his 1983 letter to Faltings \cite{Gro97}: for a hyperbolic curve over a field finitely generated over $\Q$, every section of the arithmetic fundamental group should come from a rational point or a cusp. It is one of the central open problems of his anabelian geometry. Its birational form, implicit in the letter and first stated explicitly by Koenigsmann \cite{Koe05} (see \cite[\S1]{EW10}), asks the same of \eqref{eq:birseq}: over a number field every section should be geometric. Stix's monograph \cite{Sti13} surveys both conjectures and the evidence for them. We prove the birational form over $\Q$.
+
+\begin{theorem}[The birational section conjecture over $\mathbb Q$]\label{thm:main}
+Let $X$ be a smooth projective geometrically connected curve over $\Q$, and let $s$ be a section of \eqref{eq:birseq} with $k=\Q$. Then there is a unique $P\in X(\Q)$ such that $s(G_\Q)\subset D_{\tilde P}$ for some valuation $\tilde P$ of $\Omega$ extending the valuation of $P$.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, x=1cm, y=1cm,
+  localcurve/.style={draw=Ink, line width=0.8pt, fill=white},
+  localpt/.style={circle, fill=GreenPrior, inner sep=0pt, minimum size=1.6mm},
+  lab/.style={text=Ink, align=center},
+]
+\def\cols{1.7/{\mathbb Q_2}/2, 3.6/{\mathbb Q_3}/3, 5.5/{\mathbb Q_5}/5, 7.4/{\mathbb Q_7}/7,
+          9.3/{\mathbb Q_{11}}/11, 11.2/{\mathbb Q_{13}}/13, 13.1/{\mathbb Q_{17}}/17}
+\def\ly{0.75}  %
+\newcommand{\localcurves}{%
+  \foreach \xx/\F/\vv in \cols {\draw[localcurve] (\xx,\ly) ellipse [x radius=0.66, y radius=0.44];}}
+\newcommand{\localpoints}{%
+  \foreach \xx/\F/\vv in \cols {%
+    \node[localpt] (x\vv) at (\xx,\ly+0.12) {};
+    \node[lab, font=\scriptsize] at (\xx,\ly-0.17) {$P_{\vv}$};
+    \node[lab] at (\xx,\ly-0.72) {$X(\F)$};}
+  \node[lab, font=\normalsize] at (14.75,\ly) {$\cdots$};}
+\node[anchor=west, font=\small\bfseries, text=Ink] at (0.1,3.30) {(a) Known results: a section $s$ gives a local point $P_p$ at every prime $p$};
+\draw[draw=GrayOpenEdge, fill=GrayOpen, line width=0.8pt, dashed, rounded corners=4pt] (0.9,2.05) rectangle (15.7,2.85);
+\node[lab, anchor=west] at (1.05,2.45) {$X(\mathbb Q)$};
+\node[text=InkMuted, anchor=west] at (2.05,2.45) {\textcolor{Ink}{\textbf{open}}:~known only for special curves or under extra conditions};
+\localcurves
+\foreach \xx/\F/\vv in \cols {%
+  \draw[GrayOpenEdge, line width=0.6pt, densely dotted] (\xx,\ly+0.22) -- (\xx,1.62);
+  \node[text=GrayOpenEdge, font=\small\bfseries] at (\xx,1.80) {?};}
+\localpoints
+\begin{scope}[yshift=-3.95cm]
+\node[anchor=west, font=\small\bfseries, text=Ink] at (0.1,3.30) {(b) This paper: $s$ comes from one rational point $P$, and $P_p=P$ for every $p$};
+\draw[draw=GreenProved, fill=GreenProvedFill, fill opacity=0.35, line width=0.8pt, rounded corners=4pt] (0.9,2.05) rectangle (15.7,2.85);
+\node[lab, anchor=west] at (1.05,2.45) {$X(\mathbb Q)$};
+\localcurves
+\localpoints
+\coordinate (P) at (7.4,2.40);
+\foreach \xx/\F/\vv in \cols {\draw[GreenProved, line width=0.7pt] (P) -- (x\vv);}
+\foreach \xx/\F/\vv in \cols {\node[localpt] at (x\vv) {};}
+\fill[GreenProved] (P) circle (0.11);
+\node[lab, anchor=west, text=GreenProved, font=\small\bfseries] at (7.55,2.55) {$P$};
+\end{scope}
+\end{tikzpicture}
+\caption{Sections of $G_{\mathbb Q(X)}\to G_{\mathbb Q}$ for a curve $X$ over $\mathbb Q$. (a) Known results: by Koenigsmann's local theorem \cite{Koe05}, a section gives a point $P_p$ of $X$ over $\mathbb Q_p$ for every prime $p$ (green). Whether these points come from one rational point (grey) was known only for special curves \cite{Sto07,Sti13} or under extra conditions on the section \cite{Sti15,Bre24,Ste26}; see Table~\ref{tab:known}. (b) This paper: they always do. The section lies in the decomposition group of a unique $P\in X(\mathbb Q)$, and $P_p=P$ for every prime $p$ (Theorem~\ref{thm:main} and its proof in Section~\ref{sec:destination}).}
+\label{fig:known}
+\end{figure}
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{The birational section conjecture: prior literature and this paper.}
+\label{tab:known}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+ & Prior literature & This paper \\
+\midrule
+Local fields & holds over $\mathbb R$ and finite extensions of $\mathbb Q_p$ \cite{Koe05}; a stronger $p$-adic form \cite{Pop10} & used as input (Lemma~\ref{lem:points}) \\ \addlinespace[4pt]
+Curves over $\mathbb Q$ & hyperbolic curves with $J(\mathbb Q)$ and Tate--Shafarevich group finite \cite{Sto07,Sti13}; see \cite[\S1.1]{ST21} & every smooth projective geometrically connected curve \\ \addlinespace[4pt]
+Sections over $\mathbb Q$ & birationally adelic sections: on every open $U\subset X$, the local points are $U$-integral at almost all places \cite[Theorem~A]{Sti15}; sections that stay birationally liftable after adjoining an indeterminate \cite{Bre24} & every section of \eqref{eq:birseq} \\ \addlinespace[4pt]
+An arbitrary section over $\mathbb Q$ & local points exist \cite[Corollary~2.6]{Koe05}; on every hyperbolic open $U\subset X$, $U$-integral at a density-one set of places unless cuspidal \cite[Theorem~B]{Sti15}; geometric if and only if a pulled-back Legendre representation is residually reducible or of finite conductor \cite{Ste26}; necessary and sufficient criteria \cite{Hos14} & geometric, with a unique centre (Theorem~\ref{thm:main}) \\ \addlinespace[4pt]
+Auxiliary family & the Legendre family, with three cusps \cite{Sti15,Ste26} & a quaternionic family with no cusps (Section~\ref{sec:family}) \\ \addlinespace[4pt]
+Extra hypotheses & local integrality, finite $J(\mathbb Q)$ and Tate--Shafarevich group, a birational condition over $\mathbb Q(t)$, or a conductor condition & none \\ \addlinespace[4pt]
+Other number fields & open; fields finitely generated over $\mathbb Q$ reduce to all number fields \cite{ST21} & open (Question~\ref{q:totally-real}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In particular, \eqref{eq:birseq} splits over $\Q$ if and only if $X(\Q)$ is nonempty. The centre is unique, but a decomposition group contains many sections, and Theorem~\ref{thm:main} does not single one out.
+
+For an open curve $U\subset X$, write $\pi_1(U)$ for its \'etale fundamental group with geometric base point $\Spec\Omega$. A section of $\pi_1(U)\to G_\Q$ is \emph{birationally liftable} if it is the image of a section of \eqref{eq:birseq}.
+
+\begin{corollary}\label{cor:hyperbolic}
+Let $U$ be a hyperbolic curve over $\Q$ with smooth completion $X$. Every birationally liftable section of $\pi_1(U)\to G_\Q$ is rational or cuspidal.
+\end{corollary}
+
+\begin{proof}
+We lift our section to a section of \eqref{eq:birseq}, and we write $P\in X(\Q)$ for its centre from Theorem~\ref{thm:main}. Suppose first that $P\in U$. Every finite \'etale cover of $U$ is unramified at $P$, so inertia at $\tilde P$ maps trivially to $\pi_1(U)$. The image of $D_{\tilde P}$ is then the decomposition group of $P$, so our section comes from $P$. If instead $P\notin U$, then our section lands inside the decomposition group of the cusp $P$, so it is cuspidal.
+\end{proof}
+
+Whether every section of $\pi_1(U)\to G_\Q$ admits a birational lift is open; see Question~\ref{q:lifting}.
+
+\subsection{Earlier work}\label{sec:earlier}
+
+Over $\mathbb R$ and $p$-adic fields, Koenigsmann proved the birational section conjecture \cite{Koe05}, and Pop proved a much stronger $p$-adic version \cite{Pop10}. One immediate consequence of Koenigsmann's local theorem is that any curve over a number field $k$ with a splitting of \eqref{eq:birseq} has points over every completion $k_v$ \cite[Corollary~2.6]{Koe05}. From a section $s$ over $k$, we therefore obtain a local point
+\[
+  P_v(s)\in X(k_v)
+\]
+at every place $v$ of $k$.
+
+Over number fields, much less was known (Figure~\ref{fig:known} and Table~\ref{tab:known}). The conjecture was known for only a few curves, such as hyperbolic curves whose Jacobian has finite Mordell--Weil and Tate--Shafarevich groups, by combining Stoll's finite descent theorem \cite{Sto07} with \cite{Sti13} (see also \cite[\S1.1]{ST21}). Esnault and Wittenberg studied the abelian quotient of \eqref{eq:birseq} \cite{EW10}, and Hoshi gave criteria forcing a section over $\Q$ or an imaginary quadratic field to be geometric \cite{Hos14}. Sa\"{\i}di and Tyler proved that knowing the conjecture over all number fields implies it over all fields finitely generated over $\Q$ \cite{ST21}. Bresciani proved that any section staying birationally liftable after adjoining an indeterminate is geometric or cuspidal \cite{Bre24}.
+
+The main obstacle is to pass from local points to a global one. Stix showed that on a hyperbolic open curve $U\subset X$, unless $s$ is cuspidal, the local points $P_v(s)$ stay $U$-integral across a Dirichlet-density-one set of places \cite[Theorem~B]{Sti15}. Over any totally real or imaginary quadratic field $k$, he also proved that a \emph{birationally adelic} section (whose local points on every open $U\subset X$ are $U$-integral outside finitely many places, or cuspidal there) arises from a rational point \cite[Theorem~A]{Sti15}. His proof turns local integrality into rationality via a norm-one torus. An imaginary quadratic field has a finite unit group, and the argument uses this once an actual idele is available; density-one integrality alone does not supply one.
+
+Recently, Steklov characterized geometric sections over $\Q$ via $\ell$-adic representations \cite{Ste26}. For each prime $\ell\ge5$, he uses the Legendre family to construct a representation $G_{\Q(X)}\to\mathrm{GL}_2(\Q_\ell)$ such that $s$ is geometric if and only if its pullback along $s$ is residually reducible, or else irreducible and unramified outside finitely many primes. His argument combines modularity, ruling out a CM value by comparing endomorphisms, and a norm-one torus. It is the direct inspiration for this paper: we follow the same broad strategy, while using no result from \cite{Ste26} or \cite{Sti15}.
+
+\subsection{The idea of the proof}\label{sec:idea}
+
+Writing $L=\Omega^{s(G_\Q)}$ for the fixed field of our section, we pick any nonconstant $T\in L$ and let $x_p\in\PP^1(\Q_p)$ be the value of $T$ at our compatible local point over $\Q_p$ (Section~\ref{sec:points}). We build our argument around the imaginary quadratic field
+\begin{equation}\label{eq:K}
+  K=\Q(b),\qquad b^2=-19,
+\end{equation}
+which has class number one and unit group $\{\pm1\}$. On $\PP^1_K$, we set $\theta=(T-b)/(T+b)$. Once we prove that $x_p\ne\pm b$ for all $p$ and that $x_p\not\equiv\pm b\pmod p$ for almost all $p$, the local values of $\theta$ assemble into a norm-one idele of $K$. In Section~\ref{sec:destination}, we pull back Kummer classes along $s$ and use the class number and unit group of $K$ to represent this idele by a single element of $K^\times$. Every $x_p$ then shares one rational value, and letting $T$ range over $L$ determines the centre $P$. Our whole proof therefore reduces to Theorem~\ref{thm:avoidance}: we must show that our local values $x_p$ avoid $\pm\sqrt{-19}$ at every prime and modulo almost every prime. Both conditions are necessary: if $s$ comes from a rational point, all the $x_p$ equal one value $m/n\in\mathbb P^1(\Q)$ in lowest terms, which is never $\pm b$ and is congruent to $\pm b$ only modulo the finitely many primes dividing $m^2+19n^2$.
+
+To rule out $\pm b$, we place them inside a family of abelian surfaces where they are points of complex multiplication (CM) by $K$. The first candidate we might try is the Legendre family, used in \cite{Ste26}, which has three cusps $\lambda=0,1,\infty$ (Figure~\ref{fig:families}(a)). At infinitely many primes, the local points of $s$ can approach a cusp, so the pulled-back Galois representation may ramify infinitely often and fall outside the reach of modularity theorems. \emph{Instead, we choose a family without cusps.} When abelian surfaces carry an action of a maximal order in an indefinite division quaternion algebra, they live over a compact Shimura curve. After we pass to a finite cover of the parameter line, the family has good reduction at every point in characteristic zero (Figure~\ref{fig:families}(b)). Pulling it back along $s$, we get $G_\Q$-representations that locally match Tate modules of actual abelian surfaces and ramify at only finitely many primes. We then apply Pan's modularity theorem \cite{Pan22}, and Faltings' finiteness theorem gives us uniform control over their integral lattices across all $\ell$ at once.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, x=1cm, y=1cm,
+  base/.style={line width=1.1pt, draw=Ink},
+  plain fibre/.style={draw=Ink, line width=0.7pt, fill=white},
+  good fibre/.style={draw=GreenProved, line width=0.8pt, fill=GreenProvedFill},
+  lab/.style={text=Ink, align=center},
+]
+\def\cx{6.3}\def\rx{5.7}\def\ry{0.45}\def\fy{1.35}
+\newcommand{\gone}[3]{%
+  \draw[#3] (#1,#2) ellipse [x radius=0.38, y radius=0.20];
+  \draw[line width=0.6pt, #3, fill=white] ($(#1,#2)+(-0.14,0.01)$) .. controls +(0.09,-0.07) and +(-0.09,-0.07) .. ($(#1,#2)+(0.14,0.01)$)
+        .. controls +(-0.09,0.04) and +(0.09,0.04) .. cycle;}
+\newcommand{\gtwo}[3]{%
+  \draw[#3] (#1,#2) ellipse [x radius=0.50, y radius=0.21];
+  \foreach \hh in {-0.2,0.2} {%
+    \draw[line width=0.6pt, #3, fill=white] ($(#1,#2)+(\hh-0.11,0.01)$) .. controls +(0.07,-0.06) and +(-0.07,-0.06) .. ($(#1,#2)+(\hh+0.11,0.01)$)
+          .. controls +(-0.07,0.04) and +(0.07,0.04) .. cycle;}}
+\newcommand{\nodal}[2]{%
+  \draw[draw=RedExcluded, line width=1.0pt, shift={(#1,#2)}] plot[domain=-1.32:1.32, samples=60, variable=\t] ({0.26*(\t*\t-1)}, {0.17*\t*(\t*\t-1)});
+  \fill[RedExcluded] (#1,#2) circle (0.035);}
+\newcommand{\fibre}[3]{%
+  \pgfmathsetmacro{\yy}{\ry*sqrt(1-((#1-\cx)/\rx)^2)}%
+  #2{#1}{\fy}{#3}%
+  \draw[InkMuted, line width=0.6pt, densely dotted] (#1,\fy-0.23) -- (#1,\yy);}
+\newcommand{\basering}[3]{%
+  \pgfmathsetmacro{\yy}{\ry*sqrt(1-((#1-\cx)/\rx)^2)}%
+  \draw[draw=#2, fill=white, line width=1.1pt] (#1,\yy) circle (0.10);
+  \node[lab, text=#2] at (#1,-\ry-0.28) {#3};}
+\newcommand{\basedot}[2]{%
+  \pgfmathsetmacro{\yy}{\ry*sqrt(1-((#1-\cx)/\rx)^2)}%
+  \fill[BlueAccent] (#1,\yy) circle (0.085);
+  \node[lab, text=BlueAccent] at (#1,-\ry-0.28) {#2};}
+\node[anchor=west, font=\small\bfseries, text=Ink] at (0.2,2.05) {(a) The Legendre family $y^2=x(x-1)(x-\lambda)$: three cusps};
+\draw[base] (\cx,0) ellipse [x radius=\rx, y radius=\ry];
+\foreach \xx in {1.0,3.4,4.8,7.8,9.2,11.6} {\fibre{\xx}{\gone}{plain fibre}}
+\foreach \xx/\ll in {2.2/0,6.3/1,10.4/\infty} {%
+  \pgfmathsetmacro{\yy}{\ry*sqrt(1-((\xx-\cx)/\rx)^2)}%
+  \nodal{\xx}{\fy}
+  \draw[RedExcluded, line width=0.6pt, densely dotted] (\xx,\fy-0.25) -- (\xx,\yy);
+  \basering{\xx}{RedExcluded}{$\lambda=\ll$}}
+\begin{scope}[yshift=-3.45cm]
+\node[anchor=west, font=\small\bfseries, text=Ink] at (0.2,2.05) {(b) The family used here: no cusps};
+\draw[base] (\cx,0) ellipse [x radius=\rx, y radius=\ry];
+\foreach \xx in {1.5,2.7,3.9,5.1,6.3,7.5,8.7,9.9,11.1} {\fibre{\xx}{\gtwo}{good fibre}}
+\basedot{3.9}{$u=-\sqrt{-19}$}
+\basedot{6.3}{$u=0$}
+\basedot{8.7}{$u=\sqrt{-19}$}
+\end{scope}
+\end{tikzpicture}
+\caption{(a) The Legendre family, used in \cite{Ste26}, degenerates over its three cusps $\lambda=0,1,\infty$ (red). (b) The family of Section~\ref{sec:family}, abelian surfaces drawn here by their genus-two curves, has no cusps: after a finite cover it has good reduction at every point in characteristic zero (green). The fibres over the blue points have complex multiplication: by $\mathbb Q(\sqrt{-6})$ over $u=0$, and by $\mathbb Q(\sqrt{-19})$ over $u=\pm\sqrt{-19}$, which the local values of a function along a section never equal (Theorem~\ref{thm:avoidance}).}
+\label{fig:families}
+\end{figure}
+
+Specifically, we use the discriminant-six family of Baba and Granath \cite{BG08}, which has CM fibres of discriminants $-24$ and $-19$. In Appendix~\ref{app:moduli}, we construct a rational parameter line $u$ over which its real multiplication by $\Q(\sqrt2)$ is defined, placing the CM points at
+\[
+  u=0\quad(\text{CM by }K'=\Q(\sqrt{-6})),\qquad u=\pm b\quad(\text{CM by }K=\Q(\sqrt{-19})).
+\]
+The points with CM by $K$ are the values to be avoided, and $K$ has class number one and units $\pm1$, as our norm-one torus argument uses. The field $K'$ supplies an auxiliary prime of ordinary reduction that stays inert in $K$. Using that auxiliary prime, we rule out our modular abelian variety being isogenous to a power of an elliptic curve with CM by $K$. We prove Theorem~\ref{thm:avoidance} in four steps.
+\begin{enumerate}
+\item[(1)] \emph{An auxiliary prime} (Section~\ref{sec:auxiliary}). We pick a prime $q$ that splits in $K'$ and stays inert in $K$, and we substitute $u=h(T)$ for a rational function $h$ fixing $\pm b$ and sending $x_q$ into $q\Z_q$.
+\item[(2)] \emph{Modularity} (Sections~\ref{sec:modularity}--\ref{sec:comparison}). From our pulled-back representations, we construct a weight-two modular abelian variety $C/\Q$ and a single integer $D$ that bounds the comparison of integral Tate modules at every prime $\ell$. Using ordinary reduction at $q$, we show that $C_{\Qbar}$ is not isogenous to a power of an elliptic curve with CM by $K$.
+\item[(3)] \emph{Avoidance modulo almost all primes} (Section~\ref{sec:modp}). If $x_p$ reduced to $\pm b$ at infinitely many $p$, we would find endomorphisms of the reductions of $C$ of uniformly bounded degree squaring to a fixed negative integer and acting by scalars on the Lie algebra. Since these conditions cut out a finite-type locus, we lift such an endomorphism to characteristic zero. Compare a non-CM elliptic curve over $\Q$, which acquires CM by a fixed order modulo $p$ only at primes dividing a value of the Hilbert class polynomial.
+\item[(4)] \emph{Avoidance at every prime} (Section~\ref{sec:exact}). If $x_p=\pm b$ at even a single prime $p$, we combine Tate's theorem on $p$-divisible groups with Serre--Tate deformation theory to lift Frobenius on the CM reduction to an endomorphism of $C$ over a $p$-adic field.
+\end{enumerate}
+In both (3) and (4), we force $C_{\Qbar}$ to become isogenous to a power of an elliptic curve with CM by $K$; this contradicts (2). Here the family and the prime $q$ depend only on $K$ and $K'$, whereas $h$, the number field, the newform, and $C$ may all vary with $T$.
+
+Birationality enters the proof as follows. From a section of \eqref{eq:birseq}, we extract compatible local points on every finite cover of $X$ inside $L$, or inside $LM$ for any number field $M$, regardless of how badly the cover ramifies (Lemmas~\ref{lem:points} and~\ref{lem:local-sections}). As $T$ changes, so do the covers we need: our Kummer covers for $\theta$ branch over $T=\pm b$, while the cover carrying our pulled-back family can branch wherever $h(T)$ hits one of finitely many points. Varying $T$ over $L$ sweeps these branch loci across infinitely many points of $X$, so no fixed open curve $U\subset X$ can miss them all. Since a section of $\pi_1(U)$ sees only covers \'etale over $U$, in Corollary~\ref{cor:hyperbolic} we assume the section is birationally liftable (compare Question~\ref{q:lifting}).
+
+\subsection{Conventions}\label{sec:conventions}
+Throughout the paper, we work with covariant Tate modules $T_\ell$, rational spaces $V_\ell=T_\ell\otimes\Q_\ell$, and arithmetic Frobenius. With this convention, the determinant on the Tate module of an elliptic curve is the cyclotomic character $\chi_\ell$, and over a finite field $k$ Frobenius is the $|k|$-power endomorphism. For a finite place $w$ of a number field, we write $\mathrm N w$ for the size of its residue field.
+
+\section{Compatible local points}\label{sec:points}
+
+A bare section of \eqref{eq:birseq} does not obviously produce any points. First we extract from $s$, at every prime $p$, a compatible family of $p$-adic points across all finite covers of $X$ cut out by $s$, and we verify that these points govern the restriction of $s$ to local decomposition groups.
+
+From now on, we let $X$ be a smooth projective geometrically connected curve over $\Q$ and $s$ a section of \eqref{eq:birseq} with $k=\Q$. We set $L=\Omega^{s(G_\Q)}$; since $s(G_\Q)$ maps isomorphically onto $G_\Q$, we have $L\cap\Qbar=\Q$. We call a finite extension $L_0$ of $\Q(X)$ inside $L$,
+\[
+  \Q(X)\subset L_0\subset L,\qquad [L_0:\Q(X)]<\infty,
+\]
+a \emph{stage}, and we write $X_0$ for its smooth projective model over $\Q$. Since $\Q$ is algebraically closed in $L_0$, every $X_0$ is geometrically connected. Inclusions of stages give finite morphisms of models in the reverse direction, and since $s(G_\Q)\subset G_{L_0}$, our section $s$ induces a section of \eqref{eq:birseq} for every $X_0$.
+
+\begin{lemma}\label{lem:points}
+For each prime $p$ there are points $P_{0,p}\in X_0(\Q_p)$, one on every stage, compatible under the morphisms between stages.
+\end{lemma}
+
+\begin{proof}
+Applying \cite[Corollary~2.6]{Koe05} to our section $s$ on each stage $X_0$, we see that $X_0(\Q_p)$ is nonempty for every prime $p$. Now we fix $p$. Since each $X_0$ is proper, the $p$-adic spaces $X_0(\Q_p)$ are compact. For any finite collection of compatibility conditions between stages, we satisfy them all at once by picking a point on a stage dominating all stages involved and pushing it down. Since each compatibility condition cuts out a closed subset of $\prod X_0(\Q_p)$, compactness gives us a point in the full intersection.
+\end{proof}
+
+We fix one such compatible family $(P_{0,p})$ for every prime $p$. Since restriction identifies $G_L$ with $G_\Q$, for every number field $M\subset\Qbar$ we obtain
+\begin{equation}\label{eq:fixed-field}
+  \Omega^{s(G_M)}=LM .
+\end{equation}
+Indeed, the elements of $G_L$ fixing $M$ are exactly those in the image of $G_M$.
+
+\begin{lemma}\label{lem:local-sections}
+Let $M\subset\Qbar$ be a number field and $w$ a place of $M$ over $p$. Let $Y/M$ be a smooth projective geometrically connected curve with $M(Y)\subset LM$ inside $\Omega$. Then there is a point $P_{Y,w}\in Y(M_w)$, obtained from the points $P_{0,p}$ by extension of scalars and projection, with the following property. For every open $U\subset Y$ containing $P_{Y,w}$, the section of $\pi_1(U)\to G_M$ induced by $s|_{G_M}$, restricted to $G_{M_w}$, is the section of the point $P_{Y,w}$, up to conjugation by the geometric fundamental group.
+\end{lemma}
+
+In Appendix~\ref{app:local-sections}, we prove Lemma~\ref{lem:local-sections} by a compactness argument over finite \'etale neighbourhoods. We use it mainly through one consequence: for any lisse $\Z_\ell$-sheaf $\mathcal F$ on $U$, when we pull $\mathcal F$ back along $s$ and restrict to $G_{M_w}$, we recover the fibre of $\mathcal F$ at $P_{Y,w}$, including its integral lattice.
+
+Now we fix \emph{any} nonconstant function $T\in L$. Since $s(G_\Q)\subset G_{\Q(T)}$, we apply Lemma~\ref{lem:local-sections} to $T$ with $M=\Q$ and $Y=\PP^1$, and we denote by
+\[
+  x_p\in\PP^1(\Q_p)
+\]
+the value of $T$ at our compatible point over $\Q_p$.
+
+\section{From avoidance to a rational point}\label{sec:destination}
+
+Once our local values $x_p$ avoid the two points $\pm b$ of \eqref{eq:K}, exactly at every prime and modulo almost every prime, they collapse to a single rational value. We carry out that descent here and deduce Theorem~\ref{thm:main} from it. The rest of the paper proves the avoidance statement, Theorem~\ref{thm:avoidance}.
+
+To extract the rational value from the norm-one torus of $K$, we set
+\[
+  \theta=\frac{T-b}{T+b}\in K(T)^\times .
+\]
+At each finite place $v\mid p$ of $K$, we write $\theta_v$ for the value of $\theta$ at $x_p$. When $x_p=\infty$, we put $\theta_v=1$, which is the value of $\theta$ at $T=\infty$.
+
+\begin{proposition}\label{prop:rational-value}
+Suppose that
+\begin{enumerate}
+\item[(i)] $x_p\notin\{b,-b\}$ in $\PP^1(\overline{\Q}_p)$ for every prime $p$, and
+\item[(ii)] $x_p\bmod p\notin\{b,-b\}\bmod p$ for all but finitely many primes $p$.
+\end{enumerate}
+Then there is $x_T\in\PP^1(\Q)$ with $x_p=x_T$ for every prime $p$.
+\end{proposition}
+
+\begin{proof}
+By (i), we have $\theta_v\in K_v^\times$ at every finite place $v$. By (ii), $\theta_v$ lies in $\mathcal O_v^\times$ outside finitely many places. Indeed, for $p\nmid38$, the homogeneous linear forms $X-bY$ and $X+bY$ have no common zero modulo $v$, and neither vanishes at a point reducing outside $\{b,-b\}$. When $p\nmid38$ is inert in $K$, that holds automatically: for primitive coordinates $[X:Y]$ over $\Z_p$, the residue of $b$ lies outside $\F_p$, so neither linear form vanishes modulo $v$.
+
+Pulling back the Kummer class of $\theta$ along $s|_{G_K}$ for each $n\ge1$, we get classes
+\[
+  c_n\in H^1(G_K,\mu_n)=K^\times/K^{\times n}
+\]
+that are compatible under divisibility. Each Kummer torsor of $\theta$ is \'etale on $\PP^1_K\setminus\{b,-b\}$, where all our local points lie by (i). On that open curve, Lemma~\ref{lem:local-sections} gives us
+\begin{equation}\label{eq:kummer-local}
+  c_n|_{K_v}=\theta_v\bmod K_v^{\times n}\qquad\text{for all }v\text{ and }n .
+\end{equation}
+Conjugating by the geometric fundamental group shifts cocycles only by a coboundary, since the roots of unity are constant over $\Qbar$.
+
+With each valuation $v$ normalized to value group $\Z$, the finite divisor $\sum_v v(\theta_v)[v]$ is principal since $K$ has class number one; we pick $\gamma\in K^\times$ with
+\[
+  \operatorname{div}(\gamma)=\sum_v v(\theta_v)[v].
+\]
+For each $n$, we choose a representative of $c_n/\gamma$ in $K^\times$. By \eqref{eq:kummer-local}, its valuation at every $v$ is divisible by $n$. Dividing out the $n$-th power of a generator of the resulting fractional ideal, we obtain a unit in $\OK^\times$. Any root in $K$ of a unit is itself a unit, so $\OK^\times/(\OK^\times)^n\to K^\times/K^{\times n}$ is injective and our units are compatible modulo $n$-th powers as $n$ varies. Since $\OK^\times=\{\pm1\}$, one unit works for all $n$ at once, and multiplying back by $\gamma$ gives us $\theta_*\in K^\times$ representing every $c_n$.
+
+At each place $v$, we have $\bigcap_{n\ge1} K_v^{\times n}=\{1\}$, so \eqref{eq:kummer-local} forces $\theta_*=\theta_v$ in $K_v$. On $K$, complex conjugation swaps $T-b$ and $T+b$, whereas $x_p$ sits in $\PP^1(\Q_p)$. At a split prime we apply the isomorphism $K_v\to K_{\bar v}$ induced by conjugation; at an inert prime we let the nontrivial element of $\Gal(K_v/\Q_p)$ act on $\theta_v=(x_p-b)/(x_p+b)$. In either case we get $\overline{\theta_*}=\theta_*^{-1}$. Inverting $\theta$, we find for every prime $p$ that
+\begin{equation}\label{eq:value}
+  x_p=b\,\frac{1+\theta_*}{1-\theta_*}\quad(\theta_*\ne1),\qquad x_p=\infty\quad(\theta_*=1).
+\end{equation}
+When $\theta_*\ne1$, this common value is rational since $\overline{\theta_*}=\theta_*^{-1}$.
+\end{proof}
+
+\begin{theorem}[Avoidance]\label{thm:avoidance}
+For every nonconstant $T\in L$, the local values $x_p$ satisfy conditions \textup{(i)} and \textup{(ii)} of Proposition~\ref{prop:rational-value}.
+\end{theorem}
+
+We construct our cusp-free family and modular abelian variety in Sections~\ref{sec:family}--\ref{sec:comparison}, prove (ii) in Section~\ref{sec:modp}, and prove (i) in Section~\ref{sec:exact}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, assuming Theorem~\ref{thm:avoidance}]
+By Theorem~\ref{thm:avoidance} and Proposition~\ref{prop:rational-value}, every nonconstant function at every stage of Section~\ref{sec:points} takes a single rational value across all of our compatible points. On a stage $X_0$, we fix a projective embedding over $\Q$, pick a coordinate nonzero at one local point, and divide all coordinates by it. Each coordinate ratio is either a rational constant or takes one rational value at every prime $p$. If our denominator vanished at some other local point, some numerator would be nonzero there, so that ratio would take the value $\infty$ there. But each ratio takes one value at all our local points, and that value is finite, since the denominator is nonzero at our chosen local point. All our local points on $X_0$ therefore agree with one rational point $P_0\in X_0(\Q)$, whose coordinates obey the defining equations over $\Q$. Local compatibility makes the points $P_0$ compatible across stages.
+
+Taking the directed union of their local rings inside $L$, we get a valuation ring with residue field $\Q$. Its place has a unique prolongation $\tilde P$ to $\Omega$, stabilized by $s(G_\Q)$ (Appendix~\ref{app:centre}), and the centre of $\tilde P$ on $X$ is the rational point $P_0$ of the stage $X_0=X$. This is the required point $P$, which proves existence.
+
+For uniqueness, suppose two distinct points $P\ne P'$ in $X(\Q)$ are both centres. By the Chinese remainder theorem on an affine open containing both, we pick a rational function $g_0$ regular at $P$ and $P'$ with
+\[
+  g_0(P)=1,\qquad g_0(P')=2.
+\]
+Adjoining $\sqrt{g_0}$, we get a cover \'etale near both points. For any section in the decomposition group of a point, passing to the residue field shows us that pulling back the Kummer class of $g_0$ yields the square class of its value there. Since $1$ and $2$ differ in $\Q^\times/\Q^{\times2}$, we obtain a contradiction.
+\end{proof}
+
+\section{A family with quaternionic multiplication}\label{sec:family}
+
+Our proof of Theorem~\ref{thm:avoidance} rests on a cusp-free family of abelian surfaces whose real multiplication is defined over a rational base line, with CM fibres by $K'$ over $u=0$ and by $K$ over $u=\pm b$.
+
+\begin{lemma}\label{lem:family}
+There is a principally polarized abelian surface $A/\Q(u)$ with self-adjoint multiplication by $\Q(\sqrt2)$ over $\Q(u)$ and a geometric action of a maximal order $\mathcal O$ of the indefinite division quaternion algebra $\mathcal B$ of discriminant $6$. Over the three geometric parameters $u=0,b,-b$, after passing to a cover with good reduction there, its geometric specializations are isogenous to squares of elliptic curves with complex multiplication by $K'$, $K$ and $K$ respectively.
+\end{lemma}
+
+We construct $A$ as the Jacobian of the genus-two curves of Baba and Granath \cite{BG08}, who parametrize this discriminant-six Shimura curve quotient by a coordinate $j$ with the CM points of discriminants $-24$ and $-19$ at
+\[
+  j=-16/27\quad(\text{discriminant }-24),\qquad j=81/64\quad(\text{discriminant }-19)
+\]
+\cite[Propositions~3.7--3.8]{BG08}. At the generic point, a value of $j$ in a field $F$ yields a surface over $F$ with real multiplication defined over $F$ as soon as one explicit quaternion class splits and one explicit quantity is a square. In Appendix~\ref{app:moduli}, we recall both obstructions and write down an explicit rational function $j(u)$ clearing them with $j(0)=-16/27$ and $j(\pm b)=81/64$. In Appendix~\ref{app:CM}, we verify the CM fibres over $u=0,\pm b$. Together, those two appendices prove Lemma~\ref{lem:family}.
+
+All parts of Lemma~\ref{lem:family} are used below. Through quaternionic multiplication, we get a compact moduli curve with no cusps and hence finite ramification (Sections~\ref{sec:reduction}--\ref{sec:modularity}). Using the quaternion element $\mu$, we also identify our two constituents in Section~\ref{sec:constituents} over $G_M$ and obtain the rational traces in \eqref{eq:frob-poly}. From real multiplication over $\Q(u)$, we split our Tate modules into two-dimensional odd $G_\Q$-representations ready for $\mathrm{GL}_2$-modularity (Section~\ref{sec:newform}). At $u=0$, we obtain ordinary reduction at the auxiliary prime (Section~\ref{sec:aux-consequence}), while at $u=\pm b$ we mark the two values we want to exclude (Sections~\ref{sec:modp}--\ref{sec:exact}).
+
+\section{Good reduction and an auxiliary prime}\label{sec:reduction}
+
+Passing to a finite cover, we extend the family of Lemma~\ref{lem:family} to good reduction everywhere. We then pick an auxiliary prime $q$ and substitute $u=h(T)$ so that our local value $x_q$ lands on the ordinary CM fibre over $u=0$.
+
+\begin{lemma}\label{lem:good-reduction}
+There is a finite extension of $\Q(u)$, with smooth projective model $Y$ over its field of constants and finite over the parameter line, such that $A$ extends to an abelian scheme $\mathcal A/Y$ with an action of $\mathcal O$. The fibres over the parameters of Lemma~\ref{lem:family} have the types stated there. Outside a fixed finite set of rational primes, we also have:
+\begin{enumerate}
+\item[(i)] all local points of $Y$ over finite extensions of $\Q_p$ give fibres with good reduction;
+\item[(ii)] if such a point reduces to a point over one of the three marked parameters, the geometric reduction of its fibre is isogenous to the reduction of the corresponding elliptic square, by an isogeny whose degree is bounded independently of the prime and the point.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We pass to a finite extension of $\Q(u)$ over which $\mathcal O$ acts, and we invoke the semistable reduction theorem on a smooth curve \cite[Exp.~IX, 3.6]{SGA7}. The $\mathcal O$-action extends to the N\'eron model and preserves the toric part of the neutral component of every geometric special fibre. If that torus had positive rank, its rational cocharacter group would form a nonzero unital module over the division algebra $\mathcal B$, of dimension at least four, whereas a torus inside an abelian surface has rank at most two. Thus the torus vanishes, so semistable reduction gives us good reduction everywhere. By uniqueness of N\'eron models, we glue these local good models into an abelian scheme $\mathcal A/Y$, and the N\'eron mapping property extends the $\mathcal O$-action across $\mathcal A/Y$. In Appendix~\ref{app:spread}, we obtain (i) and (ii) by spreading out over the integers.
+\end{proof}
+
+In Section~\ref{sec:modp}, we use the uniform degree bound of (ii) to control isogenies onto powers of a CM elliptic curve.
+
+\subsection{Reduction types}\label{sec:types}
+
+Take an elliptic curve $E$ with complex multiplication by the maximal order of an imaginary quadratic field $K_0$. It has potentially good reduction at every prime \cite[\S5]{ST68}, and by Deuring's criterion \cite{Deu41} its reduction is ordinary at primes split in $K_0$ and supersingular at primes inert in $K_0$. Neither property changes under finite base extensions or isogenies.
+
+\subsection{The auxiliary prime}\label{sec:auxiliary}
+
+Since $K\ne K'$, by the Chebotarev density theorem we pick a rational prime $q$, outside the exceptional set of Lemma~\ref{lem:good-reduction}, that splits in $K'$ and stays inert in $K$. Next we choose a nonconstant rational function $h\in\Q(T)$ with
+\begin{equation}\label{eq:h}
+  h(b)=b,\qquad h(-b)=-b,\qquad h(x_q)\in q\Z_q .
+\end{equation}
+We write $h$ down directly. When $x_q=\infty$, we put $h(T)=T/(T^2+20)$. When $x_q$ is finite, $x_q^2+19\ne0$ since $q$ is inert in $K$, so we pick $\kappa\in\Q$ with
+\[
+  \Bigl|\kappa+\frac{x_q}{x_q^2+19}\Bigr|_q\le q^{-1}\,|x_q^2+19|_q^{-1}
+\]
+and set $h(T)=T+\kappa(T^2+19)$. Then $h(x_q)=(\kappa+x_q/(x_q^2+19))(x_q^2+19)\in q\Z_q$.
+
+Pulling $A$ back along $u=h(T)$, we view $A$ as an abelian surface over $\Q(T)$. At $q$, we evaluate the integral model over the $u$-line at $h(x_q)\in q\Z_q$, so our fibre at $q$ reduces to a reduction of the fibre over $u=0$. Outside a finite set of primes (depending on $T$ via $x_q$), the map $h$ has good reduction as a morphism $\PP^1\to\PP^1$ and preserves reduction to either conjugate of $b$, and at every prime $p$ it preserves the exact values $\pm b$. Other points may also map to $\pm b$ under $h$, and $j(u)$ takes the value $81/64$ at further points of the $u$-line; we only use that local values at or near $\pm b$ go to the marked parameters $u=\pm b$.
+
+\section{Finite ramification and modularity}\label{sec:modularity}
+
+Pulling our family back along $s$, we obtain a system of $G_\Q$-representations. With no cusps, these representations ramify at only finitely many primes, the global hypothesis of Pan's modularity theorem; we check the others in Section~\ref{sec:constituents} and Lemma~\ref{lem:irreducible}. We write $A_T$ for the abelian surface over $\Q(T)$ from Section~\ref{sec:auxiliary}, and we set
+\[
+  \mathcal T_\ell=s^*T_\ell(A_T),\qquad \mathcal V_\ell=\mathcal T_\ell\otimes_{\Z_\ell}\Q_\ell .
+\]
+Each is a continuous $G_\Q$-representation. We keep every prime $\ell$, including $2$ and $3$, since in Section~\ref{sec:comparison} we compare integral Tate lattices at all primes $\ell$.
+
+\begin{lemma}\label{lem:finite-ram}
+There is a finite Galois extension $M/\Q$ such that at every finite place $w$ of $M$ there is an abelian surface $A_w/M_w$ with quaternionic multiplication and
+\begin{equation}\label{eq:local-fibre}
+  \mathcal T_\ell|_{G_{M_w}}\simeq T_\ell(A_w)\qquad\text{for every }\ell .
+\end{equation}
+For $w\mid p$, the surface $A_w$ is the fibre of the cover of Lemma~\ref{lem:good-reduction} at a local point over $h(x_p)$. Outside a fixed finite set of places these surfaces have good reduction, and at the remaining places they have potentially good reduction.
+\end{lemma}
+
+\begin{proof}
+We embed the function field of $Y$ into $\Omega$ over $u=h(T)$, and we pick a finite normal extension $N/\Q(T)$ holding both that function field and the fields of definition of all required endomorphisms. The kernel of $s(G_\Q)$ acting on $N$ defines an open normal subgroup $G_M\subset G_\Q$. Enlarging the finite Galois extension $M$ if needed, we assume $M$ contains all constants from Section~\ref{sec:reduction}. By \eqref{eq:fixed-field}, we have $NM\subset LM$. Since $s(G_M)$ fixes $NM$ while acting on $\Qbar$ as $G_M$, we see that the constant field of $NM$ is $M$. We write $Y_M$ for the smooth projective model of $NM$ over $M$; it maps to $Y$, carries the pullback of $\mathcal A$, and its two projections to the parameter line (directly via $u$, or via $T$ and then $h$) agree.
+
+By Lemma~\ref{lem:local-sections} on $Y_M$, our compatible local point yields the local section. Its abelian fibre $A_w$ obeys \eqref{eq:local-fibre}, since all torsion group schemes of the pullback are finite \'etale across the whole model in characteristic zero. Pushing our local point down to $Y$ and applying Lemma~\ref{lem:good-reduction}, we get good reduction outside a fixed finite set of places. At the finitely many remaining places, we repeat our semistable reduction and torus-rank argument directly on $A_w$.
+\end{proof}
+
+Whenever $\ell\ne p$, \eqref{eq:local-fibre} is unramified at every place of good reduction. Once we set aside the finitely many rational primes ramified in $M$, inertia at any remaining prime sits inside $G_M$, so we see that $\mathcal V_\ell$ ramifies at only finitely many primes, with bad set independent of $\ell$ apart from $\ell$ itself. For $w\mid\ell$, the $p$-adic comparison theorem for abelian varieties with potentially good reduction \cite[Theorem~1.1(i)]{BMS18} shows us that $\mathcal V_\ell$ is potentially crystalline, hence de Rham, over $\Q_\ell$, with Hodge--Tate weights $-1,-1,0,0$ \cite[Corollary~2 to Theorem~3, p.~180]{Tat67}.
+
+\subsection{The two constituents}\label{sec:constituents}
+
+Over $\overline{\Q}_\ell$, the two real embeddings of $\Q(\sqrt2)$ split our representation into
+\[
+  \mathcal V_\ell\otimes\overline{\Q}_\ell=\rho_\ell\oplus\rho'_\ell .
+\]
+Since our real multiplication is defined over $\Q(u)$, both summands stay $G_\Q$-stable. Over our cover, we also have the invertible quaternion element $\mu$ of Appendix~\ref{app:moduli}, which anticommutes with $\Q(\sqrt2)$ and therefore swaps $\rho_\ell$ and $\rho'_\ell$. Both summands are thus two-dimensional and become isomorphic on $G_M$. For the Weil pairing of the principal polarization, we have an alternating nondegenerate pairing valued in $\chi_\ell$; since $\Q(\sqrt2)$ is self-adjoint, the two eigenspaces are orthogonal, so the pairing stays nondegenerate on each summand and yields
+\begin{equation}\label{eq:det}
+  \det\rho_\ell=\det\rho'_\ell=\chi_\ell .
+\end{equation}
+Hence both constituents are odd. Each is potentially crystalline with Hodge--Tate weights in $\{-1,0\}$ summing to $-1$, so its two weights are distinct.
+
+At any place $w$ of $M$ where $A_w$ has good reduction and residue characteristic $\ne\ell$, we combine \eqref{eq:local-fibre} with Weil's theorem for abelian varieties over finite fields. We find that arithmetic Frobenius at $w$ acts on both $\rho_\ell$ and $\rho'_\ell$ with the same characteristic polynomial
+\begin{equation}\label{eq:frob-poly}
+  Z^2-a_wZ+\mathrm N w,\qquad a_w=\tfrac12\tr\bigl(\Frob_w\mid V_\ell(A_w)\bigr)\in\Q,
+\end{equation}
+independent of $\ell$, whose complex roots all have modulus $(\mathrm N w)^{1/2}$.
+
+\begin{lemma}\label{lem:irreducible}
+Each constituent $\rho_\ell$ is absolutely irreducible as a representation of $G_\Q$.
+\end{lemma}
+
+\begin{proof}
+Suppose instead that $\rho_\ell$ had a $G_\Q$-stable line defined over a finite extension of its coefficient field. That line would carry a de Rham character $\lambda$ of $G_\Q$, unramified outside finitely many primes. By \cite[p.~III-50 and Appendix~A7, Theorem~3, pp.~III-52--53]{Ser68}, every such character is a finite-order character $\varepsilon$ times an integral power of $\chi_\ell$,
+\[
+  \lambda=\varepsilon\cdot\chi_\ell^e\qquad(e\in\Z).
+\]
+At any good Frobenius $\Frob_w$ of $M$, we then get complex absolute value $(\mathrm N w)^e$, which contradicts the weight $(\mathrm N w)^{1/2}$ in \eqref{eq:frob-poly}.
+\end{proof}
+
+\subsection{A single newform}\label{sec:newform}
+
+We now apply the $p=7$ case of Pan's modularity theorem \cite[Theorem~1.0.4 with Conjecture~1.0.1]{Pan22}. \emph{Let $\rho\colon G_\Q\to\mathrm{GL}_2(\overline{\Q}_7)$ be a continuous irreducible representation that is ramified at only finitely many primes, odd, and potentially semistable at $7$ with distinct Hodge--Tate weights. Then $\rho$ arises from a cuspidal eigenform up to twist.} As explained just before \cite[Theorem~1.0.4]{Pan22}, this result combines Pan's work with theorems of Skinner--Wiles, Kisin, and Hu--Tan. Since its only residual hypothesis is at $p=3$, every residual case is covered at $p=7$: Kisin and Hu--Tan treat the case where $\bar\rho$ stays irreducible on $G_{\Q(\zeta_7)}$, \cite[\S\S5--6, Theorem~7.1.1 and \S7.4]{Pan22} treat the residually reducible case, and \cite[\S9]{Pan22} treats the dihedral case where $\bar\rho$ becomes reducible on $G_{\Q(\zeta_7)}$.
+
+We apply this theorem to $\rho_7$. Since $2$ is a square modulo $7$, $\Q(\sqrt2)$ embeds in $\Q_7$, so $\rho_7$ is already defined over $\Q_7$. Its hypotheses hold: finite ramification is Lemma~\ref{lem:finite-ram} and the remarks after it, oddness and potential crystallinity with distinct weights are proved in Section~\ref{sec:constituents}, and absolute irreducibility is Lemma~\ref{lem:irreducible}. Thus $\rho_7$ comes from a cuspidal eigenform up to twist.
+
+Comparing Hodge--Tate weights on $\End(\rho_7)$ with those of modular forms (Appendix~\ref{app:weight}), we find that the weight is $2$ and show that the twist has finite order. Enlarging $M$ to trivialize this twist, we obtain a weight-two newform $f$ with coefficient field $F_f$ and an embedding
+\[
+  \iota\colon F_f\hookrightarrow\overline{\Q}_7
+\]
+whose attached $7$-adic representation restricts to $\rho_7$ on $G_M$. Extending local points and taking finite powers of Frobenius, \eqref{eq:local-fibre}--\eqref{eq:frob-poly} continue to hold over the enlarged field $M$.
+
+\section{Uniform comparison of Tate modules}\label{sec:comparison}
+
+Next we prove the non-CM statement \eqref{eq:not-CM}: over $\Qbar$, our modular abelian variety $C$ is not isogenous to a power of an elliptic curve with CM by $K$. Both avoidance proofs below contradict \eqref{eq:not-CM}. Along the way, we compare our pulled-back integral lattices $\mathcal T_\ell^{\oplus g}$ with $T_\ell(C)$ up to a single denominator $D$ independent of $\ell$, so our endomorphism degree in Section~\ref{sec:modp} stays uniform across all primes $p$.
+
+\begin{proposition}\label{prop:comparison}
+Let $A_f/\Q$ be the abelian variety attached to $f$ \cite[Theorem~7.14]{Shi71}, of dimension $g=[F_f:\Q]$, and put $C=A_f^2$, of dimension $r=2g$. Enlarging $M$ if necessary, there is an integer $D>0$ such that for every prime $\ell$:
+\begin{enumerate}
+\item[(i)] there is a $G_M$-equivariant isomorphism
+\begin{equation}\label{eq:iso}
+  (\mathcal V_\ell|_{G_M})^{\oplus g}\simeq V_\ell(C)|_{G_M};
+\end{equation}
+\item[(ii)] there is a $G_M$-equivariant injection
+\begin{equation}\label{eq:lattice}
+  \mathcal T_\ell^{\oplus g}\longrightarrow T_\ell(C)\qquad\text{with cokernel killed by }D .
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+To get both statements uniformly in $\ell$, we use the Eichler--Shimura relation together with the rationality of $a_w$ in \eqref{eq:frob-poly}, which forces every embedding of $F_f$ to produce the same Frobenius characteristic polynomials on $G_M$. By Chebotarev density and Brauer--Nesbitt, we get (i) for every $\ell$. Each integral lattice $\mathcal T_\ell^{\oplus g}$ cuts out an abelian variety $M$-isogenous to $C$. By Faltings' finiteness theorem \cite[Chapter~VI, \S3]{Fal86}, only finitely many such isomorphism classes exist over $M$, so we take $D$ from the degrees of one fixed finite set of isogenies working across all $\ell$. We write out the full proof in Appendix~\ref{app:comparison}.
+
+\subsection{The consequence at the auxiliary prime}\label{sec:aux-consequence}
+
+Whenever $A_w$ has good reduction over $M_w$, we deduce that $C$ does too: we pick any $\ell\ne p$ and combine \eqref{eq:iso} with the N\'eron--Ogg--Shafarevich criterion \cite[Theorem~1]{ST68}. By unramified specialization and Tate's isogeny theorem over finite fields \cite{Tat66}, we find that the special fibres of $C$ and $A_w^g$ are isogenous over the residue field, and likewise after any finite extension of $M_w$. At every such place, \eqref{eq:lattice} for $\ell\ne p$ descends to an injection between the $\ell$-adic Tate lattices of the special fibres with the same cokernel bound $D$.
+
+Specializing now to a place $w\mid q$, we see from \eqref{eq:h}, Lemma~\ref{lem:good-reduction}, and Section~\ref{sec:types} that $A_w$ has good ordinary reduction since $q$ splits in $K'$. Hence $C$ has good ordinary reduction at $w$ as well. We conclude that for every elliptic curve $E$ with complex multiplication by $K$,
+\begin{equation}\label{eq:not-CM}
+  C_{\Qbar}\ \text{is not isogenous to}\ E^r .
+\end{equation}
+Indeed, suppose $C_{\Qbar}$ were isogenous to $E^r$. Replacing $E$ by an isogenous curve with multiplication by $\OK$, we pass to a finite extension where the isogeny and good integral models exist and reduce modulo a place over $q$. Both the isogeny and a reverse isogeny extend across good models and yield an isogeny between special fibres. Since $q$ is inert in $K$, the reduction of $E^r$ is supersingular, which contradicts our ordinary reduction of $C$.
+
+\section{Avoidance modulo almost all primes}\label{sec:modp}
+
+We turn now to Theorem~\ref{thm:avoidance}(ii), which makes $\theta_v$ a unit at almost every place $v$. Suppose $x_p$ reduces to $\pm b$ modulo infinitely many primes $p$. From this we prove that $C_{\Qbar}$ is isogenous to a power of an elliptic curve with CM by $K$, which contradicts \eqref{eq:not-CM}.
+
+\begin{lemma}\label{lem:single-embedding}
+Let $C_0$ be an abelian variety of dimension $r$ over an algebraically closed field of characteristic zero, and suppose that $K\subset\End^0(C_0)$ acts through a single embedding on $\Lie C_0$. Then $C_0$ is isogenous to $E^r$ for an elliptic curve $E$ with complex multiplication by $K$.
+\end{lemma}
+
+\begin{proof}
+Over $\mathbb C$, we write $C_0=\mathbb C^r/\Lambda$, so $\Lambda\otimes\Q$ has dimension $r$ over $K$. Since $K$ acts by scalars on $\mathbb C^r$, any $K$-basis of $\Lambda\otimes\Q$ spans $\mathbb C^r$ over $\mathbb C$, so $\Lambda$ is commensurable with $\OK^r$ in this basis. We thus obtain an isogeny of complex tori
+\[
+  (\mathbb C/\OK)^r \longrightarrow \mathbb C^r/\Lambda = C_0,
+\]
+which is algebraic by projectivity. Over an arbitrary algebraically closed field of characteristic zero, we descend $C_0$ and its $K$-action to a finitely generated subfield, embed that subfield in $\mathbb C$ to build the isogeny, and descend the isogeny and a reverse map by specializing at a closed point of a finitely generated base.
+\end{proof}
+
+The scalar-action hypothesis is needed: a copy of $K\subset\End^0(C_0)$ acting through both embeddings does not force $C_0$ to be isogenous to a power of one CM elliptic curve, so we track differentials below.
+
+\begin{lemma}\label{lem:bounded-cm}
+Suppose that $x_p$ reduces to $\pm b$ modulo infinitely many primes $p$. Fix a symmetric very ample line bundle $\mathcal L$ on $C$, and spread $C$ and $\mathcal L$ out to an abelian scheme $\mathcal C$ with a relatively very ample $\mathcal L$ over a nonempty open $S\subset\Spec\Z$. Then there is an integer $n\ge1$ such that, with $m=19n^2$, for infinitely many closed points $\mathfrak s\in S$ the geometric fibre $\mathcal C_{\bar{\mathfrak s}}$ has an endomorphism $\alpha$ with
+\begin{equation}\label{eq:alpha}
+  \alpha^2=[-m],\qquad d\alpha\ \text{a scalar},\qquad \alpha^*\mathcal L\ \text{numerically equivalent to}\ \mathcal L^{\otimes m}.
+\end{equation}
+\end{lemma}
+
+At each such prime $p$, by Section~\ref{sec:aux-consequence} and Lemma~\ref{lem:good-reduction}(ii) we know that the reduction of $C$ is isogenous to a power of an ordinary reduction of a CM elliptic curve, so the integral centre of its endomorphism ring is an order in $K$. Combining our uniform bound $D$ from Proposition~\ref{prop:comparison} with the bounded isogeny degree in Lemma~\ref{lem:good-reduction}(ii), we prove in Appendix~\ref{app:bounded-cm} that this centre contains $n\OK$ for a single $n$ independent of $p$. Setting $\alpha=nb$, we obtain \eqref{eq:alpha} on infinitely many fibres.
+
+\begin{lemma}\label{lem:spread}
+Let $\mathcal C\to S$ and $\mathcal L$ be as in Lemma~\ref{lem:bounded-cm}, and let $m\ge1$. If for infinitely many closed points $\mathfrak s\in S$ the geometric fibre $\mathcal C_{\bar{\mathfrak s}}$ has an endomorphism satisfying \eqref{eq:alpha}, then $\mathcal C_{\Qbar}$ has an endomorphism $\alpha$ with $\alpha^2=[-m]$ and $d\alpha$ a scalar.
+\end{lemma}
+
+Since the third condition in \eqref{eq:alpha} fixes the Hilbert polynomial of the graph of $\alpha$, we see that such endomorphisms form a scheme of finite type over $S$. In Appendix~\ref{app:hilbert}, we use Chevalley's theorem to lift a point from infinitely many closed fibres to the generic fibre.
+
+\begin{proof}[Proof of Theorem~\ref{thm:avoidance}\textup{(ii)}]
+Suppose (ii) fails. By Lemmas~\ref{lem:bounded-cm} and~\ref{lem:spread}, we obtain an endomorphism $\alpha$ of $C_{\Qbar}$ with $\alpha^2=[-19n^2]$ and scalar differential $d\alpha$. Then $\alpha/n$ generates a copy of $K\subset\End^0(C_{\Qbar})$ acting through one embedding on $\Lie C_{\Qbar}$, so Lemma~\ref{lem:single-embedding} contradicts \eqref{eq:not-CM}.
+\end{proof}
+
+\section{Avoidance at every prime}\label{sec:exact}
+
+Finally we prove Theorem~\ref{thm:avoidance}(i), so that $\theta_v\in K_v^\times$ at every place. When $x_p=\pm b$ at a single prime $p$, we no longer have an infinite family of reductions, yet locally we hold something stronger: over a finite extension of $\Q_p$, we know the rational $p$-adic Tate module of $C$. By itself that gives only an isomorphism of $G_F$-representations rather than an algebraic isogeny. Combining Tate's theorem on $p$-divisible groups with Serre--Tate theory, we lift Frobenius on the CM special fibre to an endomorphism of $C$ in characteristic zero.
+
+\begin{proof}[Proof of Theorem~\ref{thm:avoidance}\textup{(i)}]
+Suppose $x_p=\pm b$ at some prime $p$. Then $K$ embeds in $\Q_p$, so $p$ splits in $K$, and we choose a place $w\mid p$ of $M$. By \eqref{eq:h} and \eqref{eq:local-fibre}, we see that $A_w$ becomes isogenous over a finite extension of $M_w$ to $E^2$ for an elliptic curve $E$ with multiplication by $\OK$. Since we use only geometric fibres of our cover $Y$, no prime set aside in Section~\ref{sec:modp} is excluded here.
+
+We pass to a finite extension $F/M_w$ where that isogeny and the $\OK$-action are defined and $E$ has good reduction. By Section~\ref{sec:aux-consequence}, both $A_w$ and $C$ have good reduction over $F$. Writing $\mathcal O_F$ for the ring of integers of $F$, with maximal ideal $\mathfrak m$ and residue field $k$, we let $\mathcal E$ and $\mathcal C$ be the good models with special fibres $E_0$ and $C_0$. Then $C_0\sim E_0^r$ over $k$, and $E_0$ is ordinary since $p$ splits in $K$. Enlarging $F$ if needed, we get
+\[
+  \End(E_0)=\OK
+\]
+(Appendix~\ref{app:End-E0}), so specialization from $E$ already hits every endomorphism of $E_0$. Thus we lift the $|k|$-power Frobenius $\pi_E$ of $E_0$ to an endomorphism $\eta\in\End_{\mathcal O_F}(\mathcal E)$, and $\pi_E$ generates $K$ since its two $p$-adic valuations differ.
+
+Combining \eqref{eq:iso}, \eqref{eq:local-fibre}, and our isogeny in characteristic zero, we obtain
+\begin{equation}\label{eq:Vp}
+  V_p(C)|_{G_F}\simeq V_p(E^r)|_{G_F}.
+\end{equation}
+Scaling this isomorphism and its inverse by powers of $p$, we get integral $G_F$-maps of Tate modules whose composites in both directions equal $[p^{e_0}]$ for some $e_0\ge0$. Since $\mathcal O_F$ is a complete discrete valuation ring of characteristic zero with finite residue field, by Tate's full faithfulness theorem for $p$-divisible groups \cite[\S4, Theorem~4 and Corollary~1]{Tat67} we obtain $\mathcal O_F$-morphisms
+\[
+  \mathcal H=\mathcal E^r[p^\infty]\ \xrightarrow{\ f_1\ }\ \mathcal G=\mathcal C[p^\infty]\ \xrightarrow{\ f_2\ }\ \mathcal H
+\]
+with the same composites $[p^{e_0}]$. Putting $\psi=f_1\eta^{\oplus r}f_2\in\End(\mathcal G)$ and using that $f_1, f_2$ commute with Frobenius on the special fibre, we get
+\begin{equation}\label{eq:theta-special}
+  \psi_k=[p^{e_0}]\pi_C\big|_{C_0[p^\infty]},
+\end{equation}
+where $\pi_C$ is the $|k|$-power Frobenius of $C_0$. By Serre--Tate deformation theory and formal GAGA (Lemmas~\ref{lem:lift} and~\ref{lem:scalar}), we lift $\psi$ to an endomorphism $\psi_C$ of $\mathcal C$ reducing to $[p^{e_0}]\pi_C$, with scalar differential $d\psi_C$.
+
+Now we examine $p^{-e_0}\psi_C\in\End^0(C_F)$. Its reduction is $\pi_C$, which satisfies the quadratic polynomial of $\pi_E$ via our $k$-isogeny $C_0\sim E_0^r$. Since specialization on $\End_{\mathcal O_F}(\mathcal C)$ is injective, $p^{-e_0}\psi_C$ obeys that same quadratic polynomial. We thus get $K\hookrightarrow\End^0(C_F)$, and since $d\psi_C$ is a scalar, $K$ acts on $\Lie C_F$ through a single embedding. Applying Lemma~\ref{lem:single-embedding} over $\overline F$ and descending our isogeny to $\Qbar$, we contradict \eqref{eq:not-CM}.
+\end{proof}
+
+This completes Theorem~\ref{thm:avoidance}, and with it Theorem~\ref{thm:main}.
+
+\section{Discussion}\label{sec:discussion}
+
+The global proof rests on the absence of cusps: a section produces Galois representations which, through its local points, are unramified outside a fixed finite set, so we can apply modularity and Faltings' finiteness theorem to get one uniform integral bound (Proposition~\ref{prop:comparison}). That uniform bound gives avoidance modulo almost all primes in Section~\ref{sec:modp}, whereas exact avoidance at a single prime (Section~\ref{sec:exact}) needs only the rational comparison \eqref{eq:iso} at that prime.
+
+The proof uses $k=\Q$ most visibly in two places. Section~\ref{sec:newform} uses Pan's modularity theorem over $\Q$, and Section~\ref{sec:destination} uses an imaginary quadratic field with class number one and finite unit group containing our CM points. The explicit family over $\Q$ and the description of the de Rham characters of $G_\Q$ in Lemma~\ref{lem:irreducible} also depend on the base. Over a totally real number field $k$, a CM quadratic extension still has finite class group and only finitely many units of relative norm one, so the descent of Section~\ref{sec:destination} should have an analogue along the lines of \cite{Sti15}. What seems to be missing above all is a modularity theorem over $k$ as strong as \cite{Pan22}.
+
+\begin{question}\label{q:totally-real}
+Let $k$ be a totally real number field. Given a modularity theorem of the strength of \cite{Pan22} over $k$, does the method of this paper prove the birational section conjecture over $k$?
+\end{question}
+
+Sa\"{\i}di and Tyler showed that the conjecture over every number field implies it over every field finitely generated over $\Q$ \cite{ST21}. Since their argument requires all finite extensions of the base field, Theorem~\ref{thm:main} does not by itself yield the result over $\Q(t)$.
+
+Given Corollary~\ref{cor:hyperbolic}, what remains of Grothendieck's original section conjecture over $\Q$ is a lifting problem.
+
+\begin{question}\label{q:lifting}
+Let $U$ be a hyperbolic curve over $\Q$. Does every section of $\pi_1(U)\to G_\Q$ lift to a section of \eqref{eq:birseq}?
+\end{question}
+
+This is the cuspidalization problem over $\Q$ (compare \cite[Theorem~B]{Bre24}). Rational points and cusps already furnish birationally liftable sections through their decomposition groups, so Corollary~\ref{cor:hyperbolic} tells us that an affirmative answer for $U$ is equivalent to the full section conjecture for $U$.
+
+\begin{remark}[Formalization]\label{rem:lean}
+In Lean~4 we have formalized the uniqueness assertion of Theorem~\ref{thm:main} and the deduction of its existence assertion in Section~\ref{sec:destination} and Appendix~\ref{app:centre} from the following inputs: the compatible local points of Lemmas~\ref{lem:points} and~\ref{lem:local-sections}, the local Kummer compatibility~\eqref{eq:kummer-local}, which we derive from Lemma~\ref{lem:local-sections}, and Theorem~\ref{thm:avoidance}. The formalization also checks selected explicit calculations of Sections~\ref{sec:reduction}--\ref{sec:modularity} and Appendix~\ref{app:family}. The proofs of the inputs use \'etale fundamental groups, abelian schemes, modularity and the theorems of Faltings and Tate, which are not yet available in Mathlib.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\appendix
+
+\section{The discriminant-six family}\label{app:family}
+
+\subsection{Moduli, descent and the parameter}\label{app:moduli}
+
+In the notation of \cite[\S3]{BG08}, we set
+\[
+  \mathcal B=(2,-3)_\Q,\qquad i^2=2,\quad j_B^2=-3,\quad ij_B=-j_Bi,\qquad \mu=2j_B+ij_B .
+\]
+Our polarization involution is $a\mapsto\mu^{-1}a^*\mu$, where $a\mapsto a^*$ denotes standard quaternion conjugation. Since $i$ anticommutes with $\mu$, this involution fixes $i$. The ring $R_2$ of \cite{BG08} is $\Z[i]\cong\Z[\sqrt2]$, our ring of real multiplications. We write $j$ for the genus-two moduli parameter of \cite{BG08} (not an elliptic $j$-invariant). By \cite[Propositions~3.5--3.6]{BG08}, on the discriminant-six locus we have the Igusa invariants
+\begin{equation}\label{eq:igusa}
+  [J_2,J_4,J_6,J_{10}]=\bigl[12(j+1),\ 6(j^2+j+1),\ 4(j^3-2j^2+1),\ j^3\bigr].
+\end{equation}
+At the generic point, by \cite[Proposition~3.12]{BG08} and the Torelli theorem, the only polarized automorphisms are the central signs. Take a field $F$ holding a value of $j$ transcendental over $\Q$, as we do for $F=\Q(u)$ below. We obtain a surface over $F$ with its real multiplication defined over $F$ once two conditions hold.
+\begin{enumerate}
+\item[(a)] The Mestre class $(-6j,-2(27j+16))$ splits over $F$. This is the obstruction for the curve itself \cite[\S2 and Proposition~3.13]{BG08}: \cite[(3.3)]{BG08} diagonalizes the conic up to scale with coefficients $1$, $6j$, $2(27j+16)$, and from an $F$-point we parametrize the conic and use the cubic to obtain a model.
+\item[(b)] $-(27j+16)$ is a square in $F$. At the generic point, the $R_2$-marked polarized surface has field of moduli
+\[
+  \Q\bigl(j,\sqrt{-(27j+16)}\bigr),
+\]
+one of the intermediate fields of \cite[Theorem~3.17, p.~747]{BG08}, as we verify in Appendix~\ref{app:marking}. On any polarized model over a field containing this field, the marked action descends, since a descent identification differs from a marking-preserving one by a polarized automorphism, hence by a central sign.
+\end{enumerate}
+
+To meet both conditions over $\Q(u)$, we define the polynomials
+\[
+  a=4\Bigl(1+\frac{u^2}{19}\Bigr)-\frac u2,\qquad y=-\frac{9u^2}{76},
+\]
+and we put
+\begin{equation}\label{eq:interpolation}
+  t=\frac{16+2y^2-a^2}{2a},\qquad z=a+t,\qquad j=-\frac{t^2+16}{27}.
+\end{equation}
+We get $-(27j+16)=t^2$, so (b) holds. Since $z^2-2y^2=t^2+16$, our Mestre class becomes $\bigl(2(t^2+16)/9,\,2\bigr)$, which splits since $2$ is the norm of $2+\sqrt2$ and $t^2+16=z^2-2y^2$ is a norm; hence (a) holds as well. At our special parameters, we compute
+\[
+  (a,y,t,z)(0)=(4,0,0,4),\qquad (a,y,t,z)(b)=\Bigl(-\frac b2,\ \frac94,\ \frac{13b}{8},\ \frac{9b}{8}\Bigr),
+\]
+and $(13b/8)^2+16=-2187/64=(9b/8)^2-2(9/4)^2$. Thus we get $j(0)=-16/27$ and $j(\pm b)=81/64$, and we take $A$ to be the Jacobian of this genus-two model over $\Q(u)$.
+
+\subsection{The marking field by residues}\label{app:marking}
+
+We set $F_0=\Q(j)$ for an indeterminate $j$. Over the coarse line, the full marking curve $V$ is a cover with group $(\Z/2)^2$ and involutions $w_2,w_3,w_6$, whose quotients give the intermediate curves preserving $i$, $i\mu/2$ and $\mu$ \cite[Theorem~2.1 and pp.~739--740]{BG08}. They match the four sign choices on $i$ and $\mu$: independent sign changes preserve the order and the involution, since $j_B=(2-i)\mu/2$ and negating $i$ alone sends $j_B$ to $3j_B+2ij_B$, which preserves the order generated by $i$ and $(1+j_B)/2$. Modulo polarized automorphisms, these four markings are distinct and exhaust the generic fibre of degree four.
+
+We let $\delta,\epsilon\in F_0^\times/F_0^{\times2}$ record the signs of $i$ and $\mu$ under Galois transport to our chosen geometric object. Over the function field of the Mestre conic, the quaternion algebra
+\[
+  B_*=(2\delta,-6\epsilon)_{F_0}
+\]
+splits, since the curve has a model there: on the two-dimensional Lie algebra of its Jacobian, we multiply the differentials of $i$ and $\mu$ by $\sqrt\delta$ and $\sqrt\epsilon$ to get operators defined over that field, whose squares and anticommutation furnish a unital $2\times2$ matrix representation of $B_*$. By the Brauer kernel of a conic \cite[Theorem~5.4.1 and Corollary~5.4.8]{GS06}, we see that the class of $B_*$ is either zero or our Mestre class.
+
+By \cite[Lemma~3.1 and the preceding paragraph]{BG08}, there are three distinct rational branch values $\beta_d$ with inertia $w_d$. The two points of $V$ over $\beta_d$ are the elliptic points of order $d$; they have complex multiplication by $\Q(\sqrt{-1})$ for $d=2$ and by $\Q(\sqrt{-3})$ for $d=3$, and they are defined over these fields and interchanged by complex conjugation \cite[p.~739, proof of Lemma~3.1]{BG08}. So the two points over $\beta_2$ are conjugate over $\Q(\sqrt{-1})$, and those over $\beta_3$ are conjugate over $\Q(\sqrt{-3})$.
+
+None of these points are real, since there are no real moduli points at all. Any real moduli point would give an antiholomorphic polarized isomorphism commuting with the order on the torus with lattice $\mathcal O$, acting on rational homology via right multiplication by some $e\in\mathcal B$. The alternating form $\tr(\lambda_1^*\mu\lambda_2)$ is proportional to our polarization form; dividing by $6$ makes it unimodular on $\mathcal O$, with sign fixed by the complex orientation. Since the isomorphism flips the sign of this form, we get $\nrd(e)=-1$. Anticommutation with the complex structure forces reduced trace zero, so $e^2=1$, which cannot happen in a division algebra when $\nrd(e)=-1$.
+
+At $\beta_2$, $\delta$ has even valuation with unit square class $-1$, whereas $\epsilon$ has odd valuation. At $\beta_3$, both valuations are odd. The quotient $V/\langle w_3\rangle$ preserving $i\mu/2$ has function field $F_0(\sqrt{\delta\epsilon})$, on which the two conjugate points over $\beta_3$ stay distinct, so their residue field $\Q(\sqrt{-3})$ assigns square class $-3$ to the product of the unit parts. By \cite[Example~7.1.5 and Proposition~7.5.1]{GS06}, the residue of a quaternion algebra $(a',b')$ is the square class of $(-1)^{v(a')v(b')}a'^{\,v(b')}b'^{\,-v(a')}$ reduced at the place. We therefore find that $B_*$ has residue $-2$ at $\beta_2$ and $-1$ at $\beta_3$ (from $-2\cdot(-6)\cdot(-3)$ modulo squares). Hence $B_*$ is nonzero and equals our Mestre class. The only nontrivial residues of $(-6j,-2(27j+16))$ are
+\[
+  -2\ \text{at}\ 0,\qquad -1\ \text{at}\ \infty,\qquad 2\ \text{at}\ -16/27 .
+\]
+Since all residues of $B_*$ off the branch values vanish, we deduce $\beta_2=0$, $\beta_3=\infty$ and $\beta_6=-16/27$. The character of $i$ ramifies precisely at $\beta_3$ and $\beta_6$ and has square class $-1$ at $0$. On the rational line, this fixes $\delta=-(27j+16)$ modulo squares, which proves the marking formula in (b).
+
+For example, for $u_0\in\{1,2,-1,3\}$ our fibre of $A$ at $u=u_0$ is the Jacobian of a genus-two curve over $\Q$; at every good prime $5\le p\le61$ we see that its Euler factor at $p$ splits as $(1-aZ+pZ^2)(1-a'Z+pZ^2)$ with conjugate $a,a'\in\Z[\sqrt2]$, consistent with real multiplication by $\Q(\sqrt2)$ over $\Q(u)$. Independently of the residue argument above, this also excludes a twist by any constant quadratic field unramified outside $2$, $3$ and $\infty$. For $u_0=1$ the Frobenius traces $a+a'$ at $p=5,11,17,23$ are $2,2,10,-2$, and each field $\Q(\sqrt d)$ with $d\in\{-1,\pm2,\pm3,\pm6\}$ has one of these primes inert. At such a prime, a real multiplication $i$ defined only over $\Q(\sqrt d)(u)$ would satisfy $\Frob_p\circ i=-i\circ\Frob_p$, so $\Frob_p$ would interchange the two eigenspaces of $i$ and force $a+a'=0$.
+
+\subsection{The fibres of complex multiplication}\label{app:CM}
+
+Our special points carry extra automorphisms, so we only assert their geometric specialization. We adjoin $s_0$ and $v_0$ with
+\[
+  s_0^2=-6j,\qquad v_0^2=-2(27j+16),
+\]
+and if needed we pass to a further finite extension identifying the generic models. The parameter of \cite[Theorem~3.14]{BG08} equals $-2(27j+16)=v_0^2$, so the parameter denoted $u$ in \cite[proof of Proposition~3.19, p.~748]{BG08} is $v_0$. When we substitute $v_0X$ for the variable of the sextic there and divide by $v_0^6$, we obtain
+\begin{multline}\label{eq:sextic}
+  Y^2=(-4+3s_0)X^6+6v_0X^5+3(28+9s_0)X^4-4v_0X^3\\
+  +3(28-9s_0)X^2+6v_0X-(4+3s_0).
+\end{multline}
+By Appendix~\ref{app:sextic}, \eqref{eq:sextic} stays smooth at both special values even when $v_0=0$, and its invariants specialize as in \eqref{eq:igusa}. By the N\'eron property, good abelian models with isomorphic generic fibres have isomorphic special fibres after a common extension. From this sextic we also confirm the descent in (a): negating $s_0$ swaps the variables $X,Z$ of the binary form, while negating $v_0$ negates $X$. The corresponding matrices $\mathsf S$ (the exchange) and $\mathsf D=\diag(-1,1)$ anticommute and square to $1$; the elements $s_0\mathsf D$ and $v_0\mathsf S$ are invariant under descent and generate the descended algebra, so by \cite[\S5.2]{GS06} our twisted line has quaternion class $(s_0^2,v_0^2)=(-6j,-2(27j+16))$.
+
+By \cite[pp.~743--744, Propositions~3.7--3.8]{BG08} and Appendix~\ref{app:sextic}, our curves over $j=-16/27$ and $j=81/64$ take the form $Y^2=c(X^2)$ for the cubics
+\begin{align*}
+  c_{-24}(Z)&=(1+\sqrt2)Z^3-3(7-3\sqrt2)Z^2-3(7+3\sqrt2)Z+1-\sqrt2,\\
+  c_{-19}(Z)&=2Z^3-3(1+9b)Z^2-3(1-9b)Z+2 .
+\end{align*}
+Each curve maps to the elliptic curves $y^2=c(Z)$ and $y^2=Zc(Z)$ via $Z=X^2$ with $y=Y$ and $y=XY$ respectively. Their invariant differentials pull back to $2X\,dX/Y$ and $2\,dX/Y$, which span the holomorphic differentials, so our induced map from the Jacobian to the product of the two elliptic curves is an isogeny.
+
+From $256(B^2-3AC)^3/(A^2\disc c)$ applied to $c=AZ^3+BZ^2+CZ+D$ and its reversed cubic, we find $j(E)=1728(1399\pm988\sqrt2)$ for the first pair and $j(E)=-96^3$ for both curves of the second pair. By \cite[\S3.3]{BG08}, these are CM invariants of discriminants $-24$ and $-19$. The generic $\mathcal B$-action forces both elliptic factors to have CM by a common imaginary quadratic field. When we count points, we confirm both fields via traces $a_5=\pm1$ at $5$ for $j(E)=-96^3$ and $a_7=\pm2$ at $7$ for $j(E)=1728(1399\pm988\sqrt2)$; the sign depends on the quadratic twist, while the discriminants $a_5^2-20=-19$ and $a_7^2-28=-24$ do not. Since their complex lattices are ideals of the same imaginary quadratic field, the two curves in the first pair are isogenous.
+
+\subsection{Identification of the sextics}\label{app:sextic}
+
+We check the identifications above directly. We set $\xi=s_0^2$, so $v_0^2=9\xi-32$, and we let $\Phi$ be the homogenized sextic of \eqref{eq:sextic}. At $j=-16/27$, we put $s_0=4\sqrt2/3$ and $v_0=0$; then $\Phi$ equals $-4$ times the homogenization of $c_{-24}(X^2)$ with its variables swapped.
+
+For the second comparison, we write the coefficients of a binary sextic in descending order, \emph{after dividing by the binomial coefficients}, as $a_0,\ldots,a_6$. Our invariant $U$ and quartic covariant $W$ are the sixth and fourth transvectants of the sextic with itself:
+\begin{align*}
+  U&=2a_0a_6-12a_1a_5+30a_2a_4-20a_3^2,\\
+  W_0&=2(a_0a_4-4a_1a_3+3a_2^2),\\
+  W_1&=a_0a_5-3a_1a_4+2a_2a_3,\qquad W_2=(a_0a_6-9a_2a_4+8a_3^2)/3 ,
+\end{align*}
+and we obtain $W_4,W_3$ from $W_0,W_1$ by reversing the sextic. We also form the quartic invariants
+\begin{align*}
+  I&=W_0W_4-4W_1W_3+3W_2^2,\\
+  J&=W_0W_2W_4+2W_1W_2W_3-W_2^3-W_0W_3^2-W_4W_1^2 .
+\end{align*}
+Then $U$, $I$, $J$ and the sextic discriminant $\Delta$ give weighted coordinates of degrees $2,4,6,10$: in characteristic zero, the even invariant ring is generated by the Igusa invariants of these degrees (the last proportional to $\Delta$), and their weighted projective coordinates classify smooth binary sextics up to $\mathrm{GL}_2$-equivalence \cite[\S2.3]{MS17}. The change of generators from \eqref{eq:igusa} is triangular and invertible: to verify degrees four and six, we set $a_0=a_6=1$, $a_3^2=1/10$ and all other coefficients to zero, so $U=0$, only $W_2=3/5$ is nonzero, and $I,J\ne0$.
+
+For $\Phi$, direct calculation gives us $U=(1152/5)(6-\xi)$,
+\[
+  W=\frac{192}{25}\bigl(12+22s_0+3\xi,\ v_0(s_0-3),\ \xi-12,\ v_0(-s_0-3),\ 12-22s_0+3\xi\bigr),
+\]
+and $\Delta(\Phi)=2^{39}3^{12}\xi^3$. Indeed, $U$ is proportional to $1+j$, so by \eqref{eq:igusa} the discriminant is proportional to $j^3$; we determine the constant at $v_0=0$ from our first comparison via $\Delta(c(X^2))=-64AD(\disc c)^2$ for $c=AZ^3+BZ^2+CZ+D$ and the cubic discriminants $2^{14}3^3$ and $2^{18}3^6$.
+
+At $j=81/64$, we have $\xi=-243/32$, and we compare $\Phi$ against the homogenization $\Phi'$ of $c_{-19}(X^2)$. We find $U=3132$ and $U'=1856$, with ratio $\lambda=27/16$. Once we divide by $32/75$, our quartics $W(\Phi)/\lambda$ and $W(\Phi')$ have coordinates
+\begin{align*}
+  &\bigl(-115+704s_0/3,\ 32v_0(s_0-3)/3,\ -209,\ 32v_0(-s_0-3)/3,\ -115-704s_0/3\bigr),\\
+  &\bigl(-867+27b,\ 0,\ -430,\ 0,\ -867-27b\bigr),
+\end{align*}
+and both yield $I=1320240$ and $J=-249675200$ in this normalization. Their discriminants are $-2^{24}3^{27}$ and $-2^{44}3^{12}$, whose ratio is $\lambda^5$. By our weighted criterion, the two sextics are geometrically equivalent at $j=81/64$.
+
+\section{Local points and the centre}\label{app:points}
+
+\subsection{Proof of Lemma~\ref{lem:local-sections}}\label{app:local-sections}
+
+Any finite set of elements of $LM$ sits inside $L_0M$ for some stage $L_0$, and the curve $(X_0)_M$ is integral with function field $L_0M$. We pick $L_0$ so that $L_0M$ holds generators of $M(Y)$; then $(X_0)_M$ maps to $Y$, and we set $P_{Y,w}$ to be the image of the point of $(X_0)_M$ obtained from $P_{0,p}$ by scalar extension to $M_w$. This point does not depend on $L_0$. Indeed, if $L_0'$ is another such stage, with model $X_0'$, then $L_0''=L_0L_0'\subset L$ is a stage, with model $X_0''$; the two maps from $(X_0'')_M$ to $Y$, through $(X_0)_M$ and through $(X_0')_M$, agree because both come from the inclusion $M(Y)\subset L_0''M$; and by compatibility the point of our family on $X_0''$ maps to its points on $X_0$ and on $X_0'$. Choosing one stage $L_0$ with $M(Y')\subset L_0M$, we see in the same way that $P_{Y',w}$ maps to $P_{Y,w}$ whenever $M(Y)\subset M(Y')\subset LM$.
+
+We fix compatible geometric base points at the generic point and write $\Pi=\pi_1(U)$. The image $H\subset\Pi$ of $s(G_M)$ projects isomorphically onto $G_M$. Each open subgroup of $\Pi$ containing $H$ defines a finite \'etale neighbourhood of $U$, geometrically connected since the subgroup maps onto $G_M$. Its function field in $\Omega$ is fixed by $s(G_M)$ and hence sits in $LM$ by \eqref{eq:fixed-field}, so its smooth completion carries a compatible point as above. This point lies over $P_{Y,w}$ and hence lies in our neighbourhood over $U$, since normalization restricts to our finite \'etale cover over $U$.
+
+Once and for all neighbourhoods, we fix an embedding for $w$ and an \'etale path to the local point; our compatible family $P_{0,p}$ is also shared across all of them. For each open subgroup $\Pi'\subset\Pi$ containing $H$, the geometric fibre of the corresponding neighbourhood at our generic base point is $\Pi/\Pi'$, and the chosen path identifies it with the set of geometric points of that neighbourhood over $P_{Y,w}$, compatibly with the maps between neighbourhoods; by the definition of the local point homomorphism $G_{M_w}\to\Pi$, its action on $\Pi/\Pi'$ becomes the Galois action on those points, so the $M_w$-points over $P_{Y,w}$ correspond exactly to the cosets it fixes, and each chosen rational lift gives a fixed coset. A different path would conjugate the local point homomorphism by an element of the geometric fundamental group, which is why Lemma~\ref{lem:local-sections} holds only up to such conjugation. These cosets are compatible. Since $H$ is closed and the fibres are finite, their inverse limit produces a fixed point of our local homomorphism on $\Pi/H$. Since $H$ projects onto $G_M$, we may pick a representative inside the geometric fundamental group. Up to geometric conjugation, the local image therefore lands in $H$, and since $H$ maps isomorphically onto $G_M$, our local section is the restriction of the section induced by $s$.
+
+\subsection{The valuation of the centre}\label{app:centre}
+
+We finish the proof of Theorem~\ref{thm:main} using our compatible rational points $P_0$ on the stages $X_0$. Inside $L$, their local rings form a directed union with residue field $\Q$. This union is a valuation ring: any nonzero element and its inverse lie in a common function field, and one of them sits in that stage's local ring. We write $\nu$ for the resulting place and prolong it to $\Omega$. For every number field $M$, we claim that $\nu$ extends uniquely to $LM$. Indeed, at every stage the base change $(X_0)_M\to X_0$ has a single point over the rational point $P_0$, with residue field $M$, and this smooth base change is already normal there. Any prolongation is trivial on algebraic constants and by properness has that centre, so it recovers the unique valuation ring at that point. Taking unions establishes uniqueness on $L\Qbar$.
+
+For every $\sigma\in G_\Q$, $s(\sigma)$ preserves this restricted valuation. We also have $L\Qbar=\Omega$, since its fixing group is the kernel of restriction on $G_L=s(G_\Q)$, which is trivial. Hence $s(\sigma)$ stabilizes our prolongation $\tilde P$.
+
+\section{Proofs for Sections~\ref{sec:reduction}--\ref{sec:modp}}\label{app:proofs}
+
+\subsection{Spreading out in Lemma~\ref{lem:good-reduction}}\label{app:spread}
+
+We obtain the semistable reduction in Lemma~\ref{lem:good-reduction} place by place: local semistable reduction \cite[Theorem~3.2]{Ill21} holds at each of the finitely many bad closed points, and in complete discretely valued fields of characteristic zero with number-field residue fields, Krasner's lemma realizes the needed local extensions via a single finite extension of the function field, so we take the compositum of their normal closures. The constant field of $Y$ need not be $\Q$. Replacing the extension by its normal closure over $\Q(u)$, we pull our abelian scheme back. After a further constant extension, we arrange that all points in the supports of our marked fibres are rational, that the comparison elliptic curves and finitely many isogenies of Lemma~\ref{lem:family} are defined, and that our elliptic curves carry multiplication by the maximal order.
+
+Now we spread out our finite map of projective curves, smooth model, abelian scheme and geometric data over the ring of integers of the constant field with finitely many primes inverted. We also invert the primes over $2$, $3$, $19$, the primes dividing the degrees of our chosen isogenies, and all primes of bad models or of ramification of our fixed number fields. We write $R$ for this ring, $F$ for the constant field and $\varphi\colon\mathcal Y\to\PP^1_R$ for our spread-out finite map. Let $\sigma_0\colon\Spec R\to\PP^1_R$ be the section of a marked value $u_0\in\{0,b,-b\}$, and let $\sigma_1,\dots,\sigma_t\colon\Spec R\to\mathcal Y$ extend the $F$-rational points in the support of $\varphi_F^{-1}(u_0)$. The fibre $\mathcal Z=\mathcal Y\times_{\PP^1_R,\sigma_0}\Spec R$ is finite over $\Spec R$, and the complement of the sections $\sigma_i$ in $\mathcal Z_{\mathrm{red}}$ is a locally closed subscheme with empty generic fibre, even where $\varphi$ ramifies over $u_0$. Its image in $\Spec R$ is constructible and misses the generic point, so it consists of finitely many closed points. Once we invert them, at every remaining prime the fibre of $\varphi$ over the reduction of $u_0$ is exactly the reductions of $\sigma_1,\dots,\sigma_t$. Outside a finite set, our isogenies on those sections and reverse isogenies whose composites are integer multiplications all extend. By properness, every local point extends to the base with good abelian fibre, which gives (i). When our local point reduces to a point over a marked parameter, its reduction lies on the reduction of one of our marked sections, where the spread isogenies and their reverses yield (ii) with degree bounded by the finitely many degrees fixed above.
+
+\subsection{Weight two}\label{app:weight}
+
+We determine the weight $k_f$ of our eigenform from Section~\ref{sec:newform} by comparing endomorphism representations, which are insensitive to twists. On $\End(\rho_7)$, the Hodge--Tate weights are $0,0,1,-1$. In weight one, the finite-image representation of Deligne and Serre \cite[Theorem~4.1]{DS74} has only zero weights. For $k_f\ge2$, by \cite[Theorem~2.1.1(3), pp.~538--539]{BLGGT14} applied to the form of highest weight $(k_f-2,0)$ up to central twist, the two Hodge--Tate weights of the form differ by $k_f-1$. That theorem applies since $\Q$ has a single infinite place, so the polarizability condition of \cite[p.~536]{BLGGT14} reduces to $\pi^\vee\simeq\pi\otimes(\omega_\pi^{-1}\circ\det)$, which holds for every cuspidal $\mathrm{GL}_2$-representation $\pi$ with central character $\omega_\pi$. We therefore get $k_f=2$. Changing to the normalization where Frobenius at $p$ has determinant $\varepsilon_f(p)p$ for the nebentypus $\varepsilon_f$, and dualizing if needed, alters the representation attached to the eigenform only by a character twist in dimension two. By \eqref{eq:det}, the square of the remaining twist character has finite order, so the twist itself has finite order; we enlarge $M$ by its splitting field and pass to the newform $f$.
+
+\subsection{Proof of Proposition~\ref{prop:comparison}}\label{app:comparison}
+
+By the Eichler--Shimura relation for general nebentypus \cite[\S\S2 and 4, pp.~45, 50--51]{Rib80}, \cite[\S3]{Rib92}, at any rational prime $p$ away from the level and from $\ell$, Frobenius acts on each of the $g$ summands of $V_\ell(A_f)\otimes\overline{\Q}_\ell$ with characteristic polynomial equal to the image under the corresponding embedding of $Z^2-a_p(f)Z+p\,\varepsilon_f(p)$. Having established modularity for one embedding of $F_f$, we now handle the others.
+
+We pick a place $w$ of $M$ of good reduction away from the level, $7$, $\ell$ and all ramified primes, and we set $d=[k(w):\F_p]$. On the newform representation, the trace of Frobenius at $w$ is the sum of the $d$-th powers of the two roots above, which sits in $F_f$ by the quadratic recurrence from initial terms $2$ and $a_p(f)$. Since its image under our chosen embedding at $7$ is the rational number $a_w$ in \eqref{eq:frob-poly}, this element of $F_f$ equals $a_w$ itself. By the same reasoning, the determinant is $\mathrm N w$. Every embedding, at every $\ell$, therefore produces the polynomial \eqref{eq:frob-poly} at $w$.
+
+Both $V_\ell(C)$ and $\mathcal V_\ell^{\oplus g}$ thus share characteristic polynomial $(Z^2-a_wZ+\mathrm N w)^{2g}$ at every such $w$. By \cite[Chapter~VI, \S3, Theorem~1]{Fal86}, $V_\ell(C)$ is semisimple over $M$. For $\mathcal V_\ell^{\oplus g}$, each absolutely irreducible $G_\Q$-constituent restricts semisimply to the finite-index normal subgroup $G_M$: the sum of the conjugates of a minimal nonzero $G_M$-subspace fills the constituent, and every conjugate is simple over $G_M$. By Chebotarev density and Brauer--Nesbitt, we get \eqref{eq:iso} over $\overline{\Q}_\ell$. Since the space of intertwiners is cut out by finitely many linear equations over $\Q_\ell$ and a determinant nonzero somewhere over $\overline{\Q}_\ell$ is nonzero somewhere over the infinite field $\Q_\ell$, we deduce \eqref{eq:iso} over $\Q_\ell$.
+
+For each $\ell$, we identify the rational spaces via \eqref{eq:iso} and scale by a power of $\ell$ so that the image lattice $\Gamma$ of $\mathcal T_\ell^{\oplus g}$ contains $\Lambda=T_\ell(C)$. The finite quotient $\Gamma/\Lambda\subset V_\ell(C)/T_\ell(C)=C[\ell^\infty](\Qbar)$ is $G_M$-stable and hence defines a finite subgroup scheme over $M$. We write $\varphi\colon C_M\to C'$ for the quotient map; under $V_\ell(\varphi)$, the preimage of $T_\ell(C')$ is exactly $\Gamma$. By \cite[Chapter~VI, \S3, Corollary on p.~211]{Fal86}, the abelian varieties over $M$ that are $M$-isogenous to $C$ lie in finitely many $M$-isomorphism classes. For one representative of each class, we pick an isogeny back to $C_M$ and let $D$ be a common positive multiple of their degrees. Transporting our chosen isogeny to $C'$ and composing it on Tate modules with the identification of $\Gamma$ and $T_\ell(C')$, we obtain \eqref{eq:lattice}, since multiplication by an isogeny's degree factors through it in both directions. While the identification may vary with $\ell$, our integer $D$ does not.
+
+\subsection{The endomorphism ring of an ordinary CM reduction}\label{app:End-E0}
+
+Let $E_0$ be the ordinary reduction, over a finite field $k$, of an elliptic curve with multiplication by $\OK$. On any prime-to-$p$ Tate module, we see that specialization injects $\OK$ into $\End(E_0)$. Since $E_0$ is ordinary, its Frobenius $\pi$ over $k$ has one unit root and one nonunit root at $p$ \cite[\S\S1.16, 3.8]{CO09}, and on a rational Tate module away from $p$ the commutant of Frobenius has dimension two, which by \cite{Tat66} bounds the endomorphisms above. We conclude that $\pi$ generates $K$ and $\End(E_0)=\OK$.
+
+\subsection{Proof of Lemma~\ref{lem:bounded-cm}}\label{app:bounded-cm}
+
+We set aside the finitely many exceptions of Sections~\ref{sec:reduction}--\ref{sec:comparison}, the primes of bad reduction of $C$, and the primes dividing $2\cdot3\cdot19$. Every remaining prime $p$ where $x_p$ reduces to $\pm b$ splits in $K$, since $x_p$ reduces to a root of $Z^2+19$ in $\F_p$. For such a $p$, we pick $w\mid p$. Over a large enough finite extension $k$ of the residue field, the reductions
+\[
+  C_0=\overline C,\qquad A_0=\overline{A_w}^{\,g}
+\]
+are isogenous to $E_0^r$, where $E_0$ is the ordinary reduction of an elliptic curve with multiplication by $\OK$: we get the first isogeny from Section~\ref{sec:aux-consequence} and the second from Lemma~\ref{lem:good-reduction}(ii). Since $\Hom$ groups are finitely generated, we choose $k$ so that all geometric endomorphisms and these isogenies are defined over $k$. From the finitely many spread isogenies of Lemma~\ref{lem:good-reduction}(ii), we obtain an isogeny between $A_0$ and $E_0^r$, in either direction, of degree dividing a fixed positive integer $d_0$.
+
+By Appendix~\ref{app:End-E0}, both $C_0$ and $A_0$ have rational endomorphism algebra $M_r(K)$, with Frobenius acting as the central scalar $\pi$. We let $Z_C$ and $Z_A$ be their integral centres, obtained by intersecting the integral endomorphism rings with the rational centres; both are orders in $K$. Composing scalar multiplication on $E_0^r$ with our isogeny and a reverse map, we find $d_0\OK\subset Z_A$. We set $n=Dd_0$ and claim that $n\OK\subset Z_C$ and that every element of $Z_C$ acts on $\Lie C_0$ by a scalar.
+
+For $\ell\ne p$, our comparison \eqref{eq:lattice} over $k$ identifies $T_\ell(A_0)$ with a lattice $\Lambda'$ inside $\Lambda=T_\ell(C_0)$ obeying $D\Lambda\subset\Lambda'\subset\Lambda$. Since this map is Frobenius-equivariant, it matches the Frobenius of $A_0$ with that of $C_0$, and hence identifies the rational commutants of Frobenius. By \cite[Main Theorem]{Tat66}, these are the rational endomorphism algebras tensored with $\Q_\ell$. Their centres match as quadratic \'etale algebras compatibly with Frobenius, so the two copies of $\OK$ correspond by the identity rather than complex conjugation, and the maximal orders correspond. Since the image of $d_0(\OK\otimes\Z_\ell)$ preserves $\Lambda'$, multiplying by $D$ preserves $\Lambda$. By the integral form of the same theorem, we obtain $n(\OK\otimes\Z_\ell)\subset Z_C\otimes\Z_\ell$; taking the centre commutes with this base change, since it is the kernel of finitely many commutator maps and $\Z_\ell$ is flat over $\Z$.
+
+At $p$, our order $Z_C\subset\OK$ contains the Frobenius $\pi$ of $C_0$. Since $\pi\bar\pi=|k|$ and $C_0$ is ordinary, one coordinate of $\pi$ in $\OK\otimes\Z_p=\Z_p^2$ is a unit and the other has positive valuation, so the two coordinates differ by a unit. By interpolation on the two coordinates, we get $\Z_p[\pi]=\Z_p^2=Z_C\otimes\Z_p$. Combining our inclusions across all primes, we obtain $n\OK\subset Z_C$. The action of $Z_C$ on differentials factors through $Z_C/pZ_C$, which by the equality above is generated over $\F_p$ by Frobenius, and the differential of Frobenius vanishes. That establishes our claim.
+
+We now set $\alpha=nb\in Z_C$ and $m=19n^2$, so $\alpha^2=[-m]$ and $d\alpha$ is a scalar. The Rosati involution of $\mathcal L$ preserves the centre and acts on $K$ by complex conjugation, since fixing $b$ would contradict positivity for $b^\dagger b=-19$. Thus $\alpha^\dagger\alpha=[m]$, and by the correspondence between line bundles and homomorphisms to the dual abelian variety \cite[\S\S8, 13, 17]{Mil86}, $\alpha^*\mathcal L$ is numerically equivalent to $\mathcal L^{\otimes m}$. We obtain this at infinitely many closed points of $S$, with $n$ and $m$ independent of $p$.
+
+\section{Lifting endomorphisms}\label{app:lifting}
+
+\subsection{Proof of Lemma~\ref{lem:spread}}\label{app:hilbert}
+
+By Riemann--Roch on an abelian variety, for the exterior product polarization the graph of $\alpha$ in $\mathcal C_{\bar{\mathfrak s}}\times\mathcal C_{\bar{\mathfrak s}}$ has Hilbert polynomial
+\[
+  \Psi(e)=(1+m)^r\,e^r\,\chi(\mathcal C,\mathcal L),
+\]
+since $\alpha^*\mathcal L$ is numerically equivalent to $\mathcal L^{\otimes m}$. Since our family is flat, the Euler characteristic is constant, so $\Psi$ is independent of $\mathfrak s$.
+
+By the projective Hilbert scheme and its open and closed quasi-projective locus of graphs with fixed Hilbert polynomial \cite[\S\S3--4(c)]{Gro61}, morphisms with graph polynomial $\Psi$ form a scheme $\Hom^{\Psi}_S(\mathcal C,\mathcal C)$ of finite type over $S$. We work with its underlying topological space, which suffices for Chevalley's theorem. Preserving the zero section is a closed condition, and on every geometric fibre it forces the morphism to be a homomorphism by rigidity of abelian varieties \cite[Corollary~2.2]{Mil86}. The locus where $\alpha^2=[-m]$ is closed as well, since its complement is the projection of the open non-equality locus along a proper smooth morphism. On that locus, the differential is a vector-bundle endomorphism, and lying in the scalar subbundle is a closed condition. Therefore the points where the morphism is an endomorphism with $\alpha^2=[-m]$ and scalar differential form a closed, hence constructible, set; since every fibre is smooth, hence reduced, we may test these conditions on geometric points.
+
+In $S$, the image of this constructible set contains infinitely many closed points. Since any constructible subset of $S$ missing the generic point is finite, by Chevalley's theorem this image contains the generic point, giving us the desired endomorphism over $\Qbar$.
+
+\subsection{Two steps in the proof of Theorem~\ref{thm:avoidance}(i)}\label{app:exact-steps}
+
+We keep the notation of Section~\ref{sec:exact}.
+
+\begin{lemma}\label{lem:lift}
+There is an endomorphism $\psi_C$ of the abelian scheme $\mathcal C$ over $\mathcal O_F$ whose restriction to $\mathcal G$ is $\psi$ and whose reduction is $[p^{e_0}]\pi_C$.
+\end{lemma}
+
+\begin{proof}
+For every $n\ge1$, we reduce $\psi$ modulo $\mathfrak m^n$. Paired with the endomorphism $[p^{e_0}]\pi_C$ of $C_0$, equation \eqref{eq:theta-special} gives a morphism of Serre--Tate deformation data. Inside the Artin ring $\mathcal O_F/\mathfrak m^n$, both $p$ and the ideal $I=\mathfrak m/\mathfrak m^n$ (with $(\mathcal O_F/\mathfrak m^n)/I=k$) are nilpotent. By \cite[Theorem~1.2.1]{Kat81}, we obtain a unique endomorphism of the abelian scheme $\mathcal C\bmod\mathfrak m^n$ inducing both maps. By uniqueness these endomorphisms are compatible, and by formal GAGA over the complete ring $\mathcal O_F$ \cite[III, Theorem~5.4.1 and Scholie~5.4.2]{EGA} they arise from an endomorphism $\psi_C$ of $\mathcal C$. By full faithfulness of completion, $\psi_C$ respects the group law, and its restriction to $\mathcal G$ equals $\psi$, since both agree on every finite torsion level modulo every $\mathfrak m^n$.
+\end{proof}
+
+\begin{lemma}\label{lem:scalar}
+The differential $d\psi_C$ is a scalar on $\Lie\mathcal C$.
+\end{lemma}
+
+\begin{proof}
+Over each $\mathcal O_F/\mathfrak m^n$, the Lie algebra of the $p$-divisible group of an abelian scheme matches that of the scheme: when $p^j$ vanishes in the ring, the differential of $[p^j]$ is zero, so its kernel carries the full Lie algebra. Since the differential of $\eta^{\oplus r}$ is the same scalar on every summand, composing with the differentials of $f_1$ and $f_2$ multiplies it by $p^{e_0}$. We therefore see that $d\psi_C$ is a scalar modulo every $\mathfrak m^n$, hence over $\mathcal O_F$.
+\end{proof}
+
+\begin{thebibliography}{BLGGT14}
+\setlength{\itemsep}{0pt}
+
+\bibitem[BG08]{BG08}
+S.~Baba and H.~Granath, \emph{Genus 2 curves with quaternionic multiplication}, Canad. J. Math. \textbf{60} (2008), 734--757.
+
+\bibitem[BLGGT14]{BLGGT14}
+T.~Barnet-Lamb, T.~Gee, D.~Geraghty and R.~Taylor, \emph{Potential automorphy and change of weight}, Ann. of Math. (2) \textbf{179} (2014), 501--609.
+
+\bibitem[BMS18]{BMS18}
+B.~Bhatt, M.~Morrow and P.~Scholze, \emph{Integral $p$-adic Hodge theory}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{128} (2018), 219--397.
+
+\bibitem[Bre24]{Bre24}
+G.~Bresciani, \emph{On the birational section conjecture with strong birationality assumptions}, Invent. Math. \textbf{235} (2024), 129--150.
+
+\bibitem[CO09]{CO09}
+C.-L.~Chai and F.~Oort, \emph{Moduli of abelian varieties and $p$-divisible groups}, in: Arithmetic Geometry, Clay Math. Proc. \textbf{8}, Amer. Math. Soc., 2009, 441--536.
+
+\bibitem[DS74]{DS74}
+P.~Deligne and J.-P.~Serre, \emph{Formes modulaires de poids $1$}, Ann. Sci. \'Ecole Norm. Sup. (4) \textbf{7} (1974), 507--530.
+
+\bibitem[Deu41]{Deu41}
+M.~Deuring, \emph{Die Typen der Multiplikatorenringe elliptischer Funktionenk\"orper}, Abh. Math. Sem. Hansischen Univ. \textbf{14} (1941), 197--272.
+
+\bibitem[EW10]{EW10}
+H.~Esnault and O.~Wittenberg, \emph{On abelian birational sections}, J. Amer. Math. Soc. \textbf{23} (2010), 713--724.
+
+\bibitem[Fal86]{Fal86}
+G.~Faltings, \emph{Complements}, Chapter~VI of G.~Faltings, G.~W\"ustholz et al., Rational Points, Seminar Bonn/Wuppertal 1983/84, 2nd ed., Aspects of Mathematics \textbf{E6}, Vieweg, 1986.
+
+\bibitem[GS06]{GS06}
+P.~Gille and T.~Szamuely, \emph{Central Simple Algebras and Galois Cohomology}, Cambridge Stud. Adv. Math. \textbf{101}, Cambridge Univ. Press, 2006.
+
+\bibitem[EGA]{EGA}
+A.~Grothendieck, with J.~Dieudonn\'e, \emph{\'El\'ements de g\'eom\'etrie alg\'ebrique III. \'Etude cohomologique des faisceaux coh\'erents, premi\`ere partie}, Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{11} (1961), 5--167.
+
+\bibitem[Gro61]{Gro61}
+A.~Grothendieck, \emph{Techniques de construction et th\'eor\`emes d'existence en g\'eom\'etrie alg\'ebrique IV. Les sch\'emas de Hilbert}, S\'eminaire Bourbaki \textbf{6} (1960--1961), Exp.~221, 249--276.
+
+\bibitem[SGA7]{SGA7}
+A.~Grothendieck, \emph{Mod\`eles de N\'eron et monodromie}, in: Groupes de monodromie en g\'eom\'etrie alg\'ebrique~I (SGA~7~I), Lecture Notes in Math. \textbf{288}, Springer, 1972, Exp.~IX.
+
+\bibitem[Gro97]{Gro97}
+A.~Grothendieck, \emph{Brief an G.~Faltings} (27 June 1983), in: Geometric Galois Actions~1 (L.~Schneps and P.~Lochak, eds.), London Math. Soc. Lecture Note Ser. \textbf{242}, Cambridge Univ. Press, 1997, 49--58; English translation, ibid., 285--293.
+
+\bibitem[Hos14]{Hos14}
+Y.~Hoshi, \emph{Conditional results on the birational section conjecture over small number fields}, in: Automorphic Forms and Galois Representations, Vol.~2 (F.~Diamond, P.~L.~Kassaei and M.~Kim, eds.), London Math. Soc. Lecture Note Ser. \textbf{415}, Cambridge Univ. Press, 2014, 187--230.
+
+\bibitem[Ill21]{Ill21}
+L.~Illusie, \emph{Grothendieck and vanishing cycles}, Ann. Fac. Sci. Toulouse Math. (6) \textbf{30} (2021), 83--115.
+
+\bibitem[Kat81]{Kat81}
+N.~M.~Katz, \emph{Serre--Tate local moduli}, in: Surfaces alg\'ebriques, Lecture Notes in Math. \textbf{868}, Springer, 1981, 138--202.
+
+\bibitem[Koe05]{Koe05}
+J.~Koenigsmann, \emph{On the `section conjecture' in anabelian geometry}, J. Reine Angew. Math. \textbf{588} (2005), 221--235.
+
+\bibitem[MS17]{MS17}
+A.~Malmendier and T.~Shaska, \emph{A universal genus-two curve from Siegel modular forms}, SIGMA \textbf{13} (2017), 089, 17 pp.
+
+\bibitem[Mil86]{Mil86}
+J.~S.~Milne, \emph{Abelian varieties}, in: Arithmetic Geometry, Springer, 1986, 103--150.
+
+\bibitem[Pan22]{Pan22}
+L.~Pan, \emph{The Fontaine--Mazur conjecture in the residually reducible case}, J. Amer. Math. Soc. \textbf{35} (2022), 1031--1169.
+
+\bibitem[Pop10]{Pop10}
+F.~Pop, \emph{On the birational $p$-adic section conjecture}, Compos. Math. \textbf{146} (2010), 621--637.
+
+\bibitem[Rib80]{Rib80}
+K.~A.~Ribet, \emph{Twists of modular forms and endomorphisms of abelian varieties}, Math. Ann. \textbf{253} (1980), 43--62.
+
+\bibitem[Rib92]{Rib92}
+K.~A.~Ribet, \emph{Abelian varieties over $\mathbb Q$ and modular forms}, in: Algebra and Topology 1992, Korea Adv. Inst. Sci. Tech., Taej\u{o}n, 1992, 53--79.
+
+\bibitem[ST21]{ST21}
+M.~Sa\"{\i}di and M.~Tyler, \emph{On the birational section conjecture over finitely generated fields}, Algebra Number Theory \textbf{15} (2021), 435--460.
+
+\bibitem[Ser68]{Ser68}
+J.-P.~Serre, \emph{Abelian $\ell$-adic Representations and Elliptic Curves}, W.~A.~Benjamin, 1968.
+
+\bibitem[ST68]{ST68}
+J.-P.~Serre and J.~Tate, \emph{Good reduction of abelian varieties}, Ann. of Math. (2) \textbf{88} (1968), 492--517.
+
+\bibitem[Shi71]{Shi71}
+G.~Shimura, \emph{Introduction to the Arithmetic Theory of Automorphic Functions}, Princeton Univ. Press, 1971.
+
+\bibitem[Ste26]{Ste26}
+B.~Steklov, \emph{A $\mathrm{GL}_2$-characterization of the birational section conjecture over $\mathbb Q$}, arXiv:2612.15698 (2026).
+
+\bibitem[Sti13]{Sti13}
+J.~Stix, \emph{Rational Points and Arithmetic of Fundamental Groups: Evidence for the Section Conjecture}, Lecture Notes in Math. \textbf{2054}, Springer, 2013.
+
+\bibitem[Sti15]{Sti15}
+J.~Stix, \emph{On the birational section conjecture with local conditions}, Invent. Math. \textbf{199} (2015), 239--265.
+
+\bibitem[Sto07]{Sto07}
+M.~Stoll, \emph{Finite descent obstructions and rational points on curves}, Algebra Number Theory \textbf{1} (2007), 349--391.
+
+\bibitem[Tat66]{Tat66}
+J.~Tate, \emph{Endomorphisms of abelian varieties over finite fields}, Invent. Math. \textbf{2} (1966), 134--144.
+
+\bibitem[Tat67]{Tat67}
+J.~Tate, \emph{$p$-divisible groups}, in: Proceedings of a Conference on Local Fields (Driebergen, 1966), Springer, 1967, 158--183.
+
+\end{thebibliography}
+
+\end{document}

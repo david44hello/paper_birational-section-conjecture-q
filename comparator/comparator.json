@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "BirationalSectionQ",
+  "definition_names": [],
+  "theorem_names": [
+    "BirationalSectionQ.theorem1_centre_unique",
+    "BirationalSectionQ.theorem1_of_existence",
+    "BirationalSectionQ.sec9_1_descent",
+    "BirationalSectionQ.sec9_1_units_finite",
+    "BirationalSectionQ.sec9_1_local_powers_separated",
+    "BirationalSectionQ.sec9_1_rational_value",
+    "BirationalSectionQ.sec9_2_unique_prolongation",
+    "BirationalSectionQ.sec9_2_centre_of_place",
+    "BirationalSectionQ.theorem1_from_local_data",
+    "BirationalSectionQ.sec3_2_interpolation",
+    "BirationalSectionQ.sec3_2_values_at_zero",
+    "BirationalSectionQ.sec3_2_values_at_b",
+    "BirationalSectionQ.sec3_3_cubic_invariants",
+    "BirationalSectionQ.sec3_3_point_counts",
+    "BirationalSectionQ.sec3_4_generic",
+    "BirationalSectionQ.sec3_4_comparison_at_81_64",
+    "BirationalSectionQ.sec3_4_generator_check",
+    "BirationalSectionQ.sec4_2_auxiliary_primes",
+    "BirationalSectionQ.sec4_2_substitution_finite",
+    "BirationalSectionQ.sec4_2_substitution_fixes",
+    "BirationalSectionQ.sec5_2_two_square_in_Q7"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

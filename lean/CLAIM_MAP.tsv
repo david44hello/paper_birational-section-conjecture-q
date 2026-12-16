@@ -1,0 +1,22 @@
+declaration	paper_ref	comparator	status	summary
+BirationalSectionQ.theorem1_centre_unique	Theorem 1 (uniqueness); §9.2 last paragraph	yes	PROVED	At most one rational point is a centre of a section s; any field of characteristic zero, any section
+BirationalSectionQ.theorem1_of_existence	Theorem 1	yes	PROVED	Theorem 1 follows from its existence half (the existence half is not formalized)
+BirationalSectionQ.theorem1_from_local_data	Theorem 1; §§2, 9.1, 9.2	yes	PROVED GIVEN Lemma 2.1, Proposition 8.1, (12) and (15)	Conditional reduction: local values of the elements of L (place laws at one place, Lemma 2.1), defined over Q_p and satisfying Proposition 8.1, (12) and (15) (from §9.1 via Lemma 2.1), give exactly one centre; the premises are not formalized
+BirationalSectionQ.sec9_2_unique_prolongation	§9.2	yes	PROVED	For a continuous section, a rational place of the fixed field L of s(G_Q) has exactly one prolongation to Omega
+BirationalSectionQ.sec9_2_centre_of_place	§9.2	yes	PROVED	For a continuous section, a rational place of L restricts to a centre of s
+BirationalSectionQ.sec9_1_descent	§9.1	yes	PROVED	Local units z_v, units almost everywhere, with the Kummer condition (15) come from one global z_*; any number field with finitely many units
+BirationalSectionQ.sec9_1_units_finite	§9.1	yes	PROVED	Q(sqrt(-19)) has finitely many units
+BirationalSectionQ.sec9_1_local_powers_separated	§9.1	yes	PROVED	In a completion at a finite place, a nonzero element that is an n-th power for every n is 1
+BirationalSectionQ.sec9_1_rational_value	§9.1, formula (16)	yes	PROVED	Given local values defined over Q_p, Proposition 8.1, (12) and (15) (from §9.1 via Lemma 2.1), all local values are infinity or one rational number; the premises are not formalized
+BirationalSectionQ.sec3_2_interpolation	§3.2, formula (3)	yes	PROVED	z^2 - 2y^2 = t^2 + 16 and the two entries of the generic obstruction formula
+BirationalSectionQ.sec3_2_values_at_zero	§3.2	yes	PROVED	(a, y, t, z) = (4, 0, 0, 4) and j = -16/27 at u = 0
+BirationalSectionQ.sec3_2_values_at_b	§3.2	yes	PROVED	(a, y, t, z) = (-b/2, 9/4, 13b/8, 9b/8) and j = 81/64 at u = b, b^2 = -19
+BirationalSectionQ.sec3_3_cubic_invariants	§3.3	yes	PROVED	Discriminants 2^14 3^3 and 13824^2; j-invariants 1728(1399 -/+ 988 sqrt 2) and -96^3
+BirationalSectionQ.sec3_3_point_counts	§3.3	yes	PROVED	Point counts on the actual cubic models: a_5 = 1 (F_-19), a_7 = -2 (F_-24), both roots and reversed cubics
+BirationalSectionQ.sec3_4_generic	§3.4	yes	PROVED	U(G) = (1152/5)(6 - x) and the quartic R(G) on v^2 = 9x - 32
+BirationalSectionQ.sec3_4_comparison_at_81_64	§3.4	yes	PROVED	U values 3132 and 1856, the two scaled quartics, I = 1320240 and J = -249675200 for both
+BirationalSectionQ.sec3_4_generator_check	§3.4	yes	PROVED	The sextic with a_0 = a_6 = 1, a_3^2 = 1/10 has U = 0, R = (0, 0, 3/5, 0, 0) and nonzero I, J
+BirationalSectionQ.sec4_2_auxiliary_primes	§4.2	yes	PROVED	Arbitrarily large primes q with -6 a square and -19 a non-square mod q
+BirationalSectionQ.sec4_2_substitution_finite	§4.2, formula (4)	yes	PROVED	For a prime q with -19 a non-square mod q: x^2 + 19 is nonzero on Q_q and some rational c puts x + c(x^2 + 19) in qZ_q
+BirationalSectionQ.sec4_2_substitution_fixes	§4.2, formula (4)	yes	PROVED	Both substitutions fix b and -b
+BirationalSectionQ.sec5_2_two_square_in_Q7	§5.2	yes	PROVED	2 is a square in Q_7
