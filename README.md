@@ -1,13 +1,20 @@
 # The birational section conjecture holds over the rationals
 
-**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/CLXRR.OQEMS  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25558620  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25264206  
+**Hexagon:** https://hexagonmath.org/2612.02654  
 
-Public preprint (`v1.33`) and accompanying Lean 4 formalization (`Lean v4.35.0` / Mathlib `v4.35.0`, checked with `lake comparator` using `nanoda 0.4.32`).
+## Lean 4 Verification
+
+Lean 4 source: https://github.com/david44hello/paper_birational-section-conjecture-q/tree/v1.33/lean (checked with `lake comparator` using `nanoda` 0.4.32). 18 of 21 checked statements are proved unconditionally (uniqueness of the centre in Theorem 1.2, the norm-one torus descent, unit finiteness, and local-power separation of Section 3, the valuation prolongation and centre recovery of Section 3 and Appendix B.2, and 12 explicit algebraic and local calculations supporting Appendices A.1, A.5, and A.7, Lemma 5.1, equation 5.4, and Lemma 6.1), and 3 (the reduction of Theorem 1.2 to its existence half, the rational-value conclusion of Proposition 3.1 and equation 3.3, and the deduction of Theorem 1.2 from local data) are proved from the existence half of Theorem 1.2 for the first statement and the local-data hypotheses established outside Lean in Lemmas 2.1 and 2.3, equation 3.2, and Theorem 3.4 for the other two, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The existence half of Theorem 1.2, Corollary 1.3, Lemmas 2.1 and 2.3, Theorem 3.4, and the arithmetic-geometric and modularity arguments of Sections 4–9 and Appendices A, C, and D are not formalized as stated.
 
 ## Repository layout
 
-- `paper/goel_birational_section_conjecture_q_v1.33.pdf` — Preprint manuscript (`v1.33`, 23 pages).
-- `paper/goel_birational_section_conjecture_q_v1.33.tex` — Complete standalone LaTeX source.
+- `paper/goel_birational_section_conjecture_q_v2.pdf` — Preprint manuscript (`v2`, 23 pages).
+- `paper/goel_birational_section_conjecture_q_v2.tex` — Complete standalone LaTeX source.
 - `lean/` — Lean 4 formalization (`21` mapped declarations across `12` `.lean` files, `2,609` lines; start with [`lean/README.md`](lean/README.md) and [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md)).
 - `comparator/` — Statements compared by `lake comparator`, with their configuration ([`comparator/README.md`](comparator/README.md)).
 
@@ -39,9 +46,6 @@ In the paper, subsections, results and equations share one numbering sequence wi
 | (13), (14) | (9.1), (9.2) | 13 |
 | Serre–Tate steps | Lemmas D.3, D.4 | 21–22 |
 | — | **Remark 10.3** (what the formalization covers) | 14 |
-
-Scope, as stated in the paper's first footnote: Lean checks that the rational point in Theorem 1.2 is unique, and that it
-exists once four inputs proved in the paper outside Lean are granted: Lemmas 2.1 and 2.3, (3.2) and Theorem 3.4.
 
 ## Licensing
 
