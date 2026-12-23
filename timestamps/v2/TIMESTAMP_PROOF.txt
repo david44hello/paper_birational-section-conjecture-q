@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-23 09:07:19 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 7d71483214bcf08f0bd8421825c90978766976aff266a612075cc40de15afa53
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-23 09:07:18 UTC (signed by DigiCert, serial 0x5F1E17A70CE8244E8AAD7DEB0D44D6BF; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-23 09:07 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981296 at 2026-12-23 09:15:36 UTC (block hash 0000000000000000000145b77eaacc78d04fa82c15c13527c85d906a7098dd0c; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 7d71483214bcf08f0bd8421825c90978766976aff266a612075cc40de15afa53) at 2026-12-23 09:07:18 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): goel_birational_section_conjecture_q_v2_frozen.pdf.tsr certifies goel_birational_section_conjecture_q_v2_frozen.pdf (SHA-256 6e684f8e5c0556ad492dacbfc6a592d91b0f089758a94ae843bf91ff593f3412) at 2026-12-23 09:07:18 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 7d71483214bcf08f0bd8421825c90978766976aff266a612075cc40de15afa53) — Pending Bitcoin confirmation — submitted 2026-12-23 09:07 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): goel_birational_section_conjecture_q_v2_frozen.pdf.ots certifies goel_birational_section_conjecture_q_v2_frozen.pdf (SHA-256 6e684f8e5c0556ad492dacbfc6a592d91b0f089758a94ae843bf91ff593f3412) — Pending Bitcoin confirmation — submitted 2026-12-23 09:07 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 7d71483214bcf08f0bd8421825c90978766976aff266a612075cc40de15afa53) — Confirmed in Bitcoin block #981296 at 2026-12-23 09:15:36 UTC (block 0000000000000000000145b77eaacc78d04fa82c15c13527c85d906a7098dd0c).
+- OpenTimestamps (.ots): goel_birational_section_conjecture_q_v2_frozen.pdf.ots certifies goel_birational_section_conjecture_q_v2_frozen.pdf (SHA-256 6e684f8e5c0556ad492dacbfc6a592d91b0f089758a94ae843bf91ff593f3412) — Confirmed in Bitcoin block #981296 at 2026-12-23 09:15:36 UTC (block 0000000000000000000145b77eaacc78d04fa82c15c13527c85d906a7098dd0c).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
